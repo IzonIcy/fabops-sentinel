@@ -31,7 +31,7 @@ def init_db():
         conn.executescript(f.read())
     conn.commit()
     conn.close()
-    print("Database initialized! (we so back)" if True else "it ded lol")
+    print("Database initialized! (we so back)")
 
 
 def seed_data():
