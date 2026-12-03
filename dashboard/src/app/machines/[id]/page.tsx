@@ -138,11 +138,11 @@ export default function MachineDetailPage() {
     }
   }
 
-  // stop watching stuff
-  const handleStopMonitoring = async () => {
+  // finish watching with the outcome the operator picked
+  const finishMonitoring = async (status: "completed" | "failed") => {
     if (!machine || !activeJob) return
     try {
-      await api.updateJobStatus(activeJob.id, "completed")
+      await api.updateJobStatus(activeJob.id, status)
       await api.updateMachineStatus(machine.id, "idle")
       setActiveJobId(null)
       setIsMonitoring(false)
@@ -152,6 +152,9 @@ export default function MachineDetailPage() {
       // silently fail (shhh)
     }
   }
+
+  const handleStopMonitoring = () => finishMonitoring("completed")
+  const handleMarkFailed = () => finishMonitoring("failed")
 
   const activeJobRef = useRef<Job | null>(null)
   useEffect(() => {
@@ -460,6 +463,7 @@ export default function MachineDetailPage() {
               isMonitoring={isMonitoring}
               onStartMonitoring={handleStartMonitoring}
               onStopMonitoring={handleStopMonitoring}
+              onMarkFailed={handleMarkFailed}
               intervalMs={30000}
             />
 

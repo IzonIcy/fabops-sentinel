@@ -10,15 +10,6 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: npm
-    directory: "/frontend"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      frontend:
-        patterns: ["*"]
-
-  - package-ecosystem: npm
     directory: "/dashboard"
     schedule:
       interval: weekly

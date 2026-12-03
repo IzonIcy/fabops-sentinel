@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Opens at `localhost:5173`. Connects to the FastAPI backend at `localhost:8000` — see the [main README](../README.md) for backend setup.
+Opens at `localhost:3000`. Connects to the FastAPI backend at `localhost:8000` — see the [main README](../README.md) for backend setup.
 
 ## What's in here
 
@@ -25,7 +25,7 @@ Opens at `localhost:5173`. Connects to the FastAPI backend at `localhost:8000` �
 
 ## Stack
 
-Next.js 15 (App Router), TypeScript, Tailwind CSS. Polling-based updates from the API.
+Next.js 16 (App Router), TypeScript, Tailwind CSS. Polling-based updates from the API.
 
 ## Structure
 

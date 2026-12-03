@@ -11,9 +11,6 @@ __pycache__/
 venv/
 *.ruff_cache/
 
-# frontend
-frontend/node_modules/
-frontend/dist/
 
 # dashboard
 dashboard/node_modules/
