@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useCallback } from "react"
-import { Camera, CameraOff, Play, Square, RefreshCw, Loader2, Scan } from "lucide-react"
+import { AlertTriangle, Camera, CameraOff, Play, Square, RefreshCw, Loader2, Scan } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { analyzeFrame } from "@/lib/api"
 
@@ -10,12 +10,13 @@ interface Props {
   jobId: number | null
   onStartMonitoring?: () => void
   onStopMonitoring?: () => void
+  onMarkFailed?: () => void
   isMonitoring?: boolean
   /** How often to capture & analyze frames (in ms). Default 3000. Set to 0 to only capture manually. */
   intervalMs?: number
 }
 
-export function CameraLiveFeed({ deviceId, jobId, onStartMonitoring, onStopMonitoring, isMonitoring = false, intervalMs = 3000 }: Props) {
+export function CameraLiveFeed({ deviceId, jobId, onStartMonitoring, onStopMonitoring, onMarkFailed, isMonitoring = false, intervalMs = 3000 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -55,6 +56,26 @@ export function CameraLiveFeed({ deviceId, jobId, onStartMonitoring, onStopMonit
       if (videoRef.current) videoRef.current.srcObject = null
     }
   }, [deviceId])
+
+  // a stop verdict gets a beep even when the tab is in the background
+  useEffect(() => {
+    if (lastResult?.status !== "stop") return
+    try {
+      const ctx = new AudioContext()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = "square"
+      osc.frequency.value = 880
+      gain.gain.value = 0.08
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start()
+      osc.stop(ctx.currentTime + 0.35)
+      osc.onended = () => { ctx.close().catch(() => {}) }
+    } catch {
+      // audio is unavailable; the banner still carries the verdict
+    }
+  }, [lastResult])
 
   // captures a frame and sends it to the AI
   const snap = useCallback(() => {
@@ -168,6 +189,11 @@ export function CameraLiveFeed({ deviceId, jobId, onStartMonitoring, onStopMonit
               {analyzing ? <Loader2 className="size-3.5 animate-spin" /> : <Scan className="size-3.5" />}
               {analyzing ? "Analyzing..." : "Analyze Now"}
             </Button>
+            {onMarkFailed && (
+              <Button variant="ghost" size="sm" className="gap-2 text-destructive hover:text-destructive" onClick={onMarkFailed}>
+                <AlertTriangle className="size-3.5" /> Mark Failed
+              </Button>
+            )}
           </>
         ) : (
           <Button variant="primary" size="sm" className="gap-2" onClick={onStartMonitoring}>
