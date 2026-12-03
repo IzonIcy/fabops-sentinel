@@ -76,24 +76,6 @@ export interface JobReport {
 // ui types for the frontend ngl
 
 export type SeverityLevel = "high" | "medium" | "low"
-export type MachineStatus = "running" | "warning" | "error" | "stopped" | "idle" | "unknown"
-export type FrameStatus = "normal" | "warning" | "stop" | "unknown"
-
-export interface StatCardData {
-  title: string
-  value: string | number
-  change: string | null
-  trend: "up" | "down" | null
-  icon: React.ComponentType<{ className?: string }>
-  color: string
-}
-
-// a machine but with extra stuff lmao
-export interface MachineWithMeta extends Machine {
-  icon: React.ComponentType<{ className?: string }>
-  statusLabel: string
-  dotColor: string
-}
 
 // stuff that happened recently
 export interface ActivityItem {
