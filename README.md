@@ -26,7 +26,7 @@ docker compose up --build
 docker compose exec ollama ollama pull llava
 ```
 
-Compose starts the backend on port 8000, the Vite frontend on 5173, the dashboard on 3000, and Ollama on 11434. Twilio keys are optional; the SMS path turns itself off when they are absent.
+Compose starts the backend on port 8000, the dashboard on 3000, and Ollama on 11434. Twilio keys are optional; the SMS path turns itself off when they are absent.
 
 The backend talks to the `ollama` service over `OPENAI_BASE_URL=http://ollama:11434/v1`, which compose sets for you. The pull in the third line is the one manual step: the container has no model until you fetch one, and `llava` is the default name the backend asks for. `llama3.2-vision` and `qwen2.5vl` work too, but pull the same name you give `OPENAI_MODEL`.
 
@@ -34,7 +34,7 @@ JavaScript commands in this file use bun. The repo's AGENTS.md and CI workflow s
 
 ### Prerequisites
 
-- Python 3.12+ for the backend, Node.js 20+ for the two JavaScript surfaces
+- Python 3.12+ for the backend, Node.js 20+ for the dashboard
 - A webcam (built-in or USB) pointed at the machine
 - An OpenAI-compatible vision endpoint: a hosted provider and its API key (EAON, OpenAI, Groq), or a local [Ollama](https://ollama.com) with a vision model pulled
 
@@ -59,7 +59,6 @@ Edit `.env` (it is git-ignored; `.env.example` is the template, never commit rea
 | `OPENAI_MODEL` | yes | Model name, e.g. `gpt-4o-mini`, `gemini-3.1-flash-lite`, or `llava` |
 | `OPENAI_API_KEY` | hosted only | Key for your vision provider. Not needed for a local endpoint |
 | `FABOPS_API_TOKEN` | recommended | Any long random string. Enables bearer auth on all `/api` routes |
-| `VITE_FABOPS_API_TOKEN` | with token auth | Same value, exposed to the Vite frontend so its API client sends the bearer header |
 | `NEXT_PUBLIC_FABOPS_API_TOKEN` | with token auth | Same value for the Next.js dashboard's API client |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_PHONE_NUMBER`, `ALERT_PHONE_NUMBER` | no | Twilio SMS alerts |
 
@@ -93,18 +92,6 @@ bun run dev
 
 Open `http://localhost:3000`. Add a machine (3D printer, laser cutter, CNC, or generic camera), click "Watch It" to start a monitoring session, and point the webcam at the machine. Frames get analyzed automatically while the session is active, or click "Analyze Now" for a manual check.
 
-### Alternate frontend
-
-There is also a smaller React Router app under `frontend/` that proxies `/api` calls to the backend:
-
-```sh
-cd frontend
-bun install
-bun run dev
-```
-
-It serves `http://localhost:5173`.
-
 ## Privacy
 
 Where frames go depends on `OPENAI_BASE_URL`.
@@ -120,7 +107,7 @@ Two things stay on local disk either way: `backend/.env` holds the key and is gi
 - Detection quality comes from the reference set in `backend/reference_images/`. The stock images catch obvious spaghetti and miss subtler failures on your specific printer or material.
 - Every analysis is a network call to a vision provider. With a hosted one it is a paid call that needs `OPENAI_API_KEY`. With a local one there is no key and no fee, but the verdict is only as good as the model you pulled.
 - Auth is one shared bearer token and storage is SQLite. It is built for local and demo use, not for exposure to the open internet.
-- The Next.js dashboard has no automated tests. The backend has a pytest suite and the Vite frontend has vitest coverage.
+- The Next.js dashboard has no automated tests. The backend has a pytest suite.
 
 ## How it compares
 
@@ -168,7 +155,6 @@ dashboard/                      # Next.js frontend
 ├── package.json
 └── next.config.ts
 
-frontend/                       # Alternate Vite + React Router UI
 hardware/                       # Camera and rig notes
 backend/fabops.db               # SQLite database, created at runtime
 ```
@@ -235,9 +221,6 @@ cd backend && pip install pytest && python -m pytest
 
 # Dashboard
 cd dashboard && bun install && bun run lint && bun run build
-
-# Alternate frontend
-cd frontend && bun install && bun test
 ```
 
 ## Tech stack
@@ -246,7 +229,6 @@ cd frontend && bun install && bun test
 |---|---|
 | Backend | Python, FastAPI, SQLite, httpx |
 | Dashboard | Next.js (App Router), React, TypeScript, Tailwind CSS |
-| Alternate frontend | Vite, React Router |
 | AI | OpenAI-compatible vision API (EAON, OpenAI, Groq, etc.) |
 | Alerts | Twilio SMS |
 

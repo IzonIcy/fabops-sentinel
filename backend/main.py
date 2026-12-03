@@ -86,11 +86,11 @@ else:
     print("[config]    Non-local clients will be rejected until you set a token.")
 
 # this took me forever to figure out omg
-# lets the frontend (localhost:5173) talk to the backend
+# lets the dashboard (localhost:3000) talk to the backend
 # without getting CORS errors (that was so annoying to figure out fr fr)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -2,16 +2,14 @@
 
 Vision monitoring for 3D printers, laser cutters, and CNC machines. A camera captures frames, an OpenAI-compatible vision API judges them against reference images, and a warning or stop verdict sends an SMS. A Next.js dashboard shows live state, incidents, analytics, and reports.
 
-## Three surfaces
+## Two surfaces
 
 | Path        | Stack                        | Runs on        |
 | ----------- | ---------------------------- | -------------- |
 | `backend/`  | FastAPI, SQLite, Twilio      | Python 3.12+   |
 | `dashboard/`| Next.js, Radix, Tailwind     | Node 20+       |
-| `frontend/` | Vite, React, vitest          | Node 20+       |
-| `hardware/` | camera and rig notes         | n/a            |
 
-Each surface has its own dependency manifest. There is no workspace linking them, so install and test them separately.
+`hardware/` holds camera and rig notes. Each surface has its own dependency manifest. There is no workspace linking them, so install and test them separately.
 
 ## Commands
 
@@ -23,9 +21,6 @@ uvicorn main:app --reload
 
 # dashboard
 cd dashboard && npm run lint && npm run build
-
-# frontend
-cd frontend && npm test && npm run lint
 ```
 
 `docker-compose.yml` starts the stack together.
@@ -38,7 +33,7 @@ The dashboard starts a monitoring job. The capture loop posts frames to `POST /a
 
 - Secrets live in `.env` and never in code. `.env.example` is the template.
 - The database is runtime state. Do not commit `fabops.db`, `-shm`, or `-wal`.
-- API shapes are defined once in the backend and duplicated in the frontend. If you change a response, update both and say so in the PR.
+- API shapes are defined once in the backend and duplicated in the dashboard. If you change a response, update both and say so in the PR.
 - Frame analysis must be idempotent per frame id. Retries happen.
 
 ## Verification
