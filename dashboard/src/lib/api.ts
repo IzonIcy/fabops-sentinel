@@ -67,14 +67,6 @@ export function createMachine(data: { name: string; machine_type?: string; devic
   return post<Machine>('/machines', data, signal)
 }
 
-// deletes a machine (bye bye)
-export function deleteMachine(id: number, signal?: AbortSignal) {
-  return fetch(`${BASE}/machines/${id}`, { method: 'DELETE', headers: authHeaders(), signal }).then(r => {
-    if (!r.ok) throw new ApiError(r.status, 'failed to delete (skill issue)')
-    return r.json()
-  })
-}
-
 // updates the status (running/stopped/etc)
 export function updateMachineStatus(id: number, status: string, signal?: AbortSignal) {
   return patch<Machine>(`/machines/${id}/status?status=${encodeURIComponent(status)}`, signal)
@@ -85,11 +77,6 @@ export function updateMachineStatus(id: number, status: string, signal?: AbortSi
 export function getJobs(status?: string, signal?: AbortSignal) {
   const qs = status ? `?status=${encodeURIComponent(status)}` : ''
   return get<Job[]>(`/jobs${qs}`, signal)
-}
-
-// gets one job (just one!)
-export function getJob(id: number, signal?: AbortSignal) {
-  return get<Job>(`/jobs/${id}`, signal)
 }
 
 // creates a new monitoring session lol
@@ -103,11 +90,6 @@ export function updateJobStatus(id: number, status: string, signal?: AbortSignal
 }
 
 /* ─── Frames ───────────────────────────────────────────────────── */
-// gets frames for a job (pics from the camera lol)
-export function getFrames(jobId: number, limit = 20, signal?: AbortSignal) {
-  return get<Frame[]>(`/frames/${jobId}?limit=${limit}`, signal)
-}
-
 // sends a frame to the AI for analysis (spooky)
 export function analyzeFrame(data: { job_id: number; image: string }, signal?: AbortSignal) {
   return post<Frame>('/frames/analyze', data, signal)
@@ -124,17 +106,6 @@ export function getReport(jobId: number, signal?: AbortSignal) {
   return get<JobReport>(`/reports/${jobId}`, signal)
 }
 
-/* ─── Sessions ─────────────────────────────────────────────────── */
-// starts watching (lets gooooo)
-export function startSession(machineId: number, signal?: AbortSignal) {
-  return post<{ job_id: number; machine_name: string }>(`/sessions/start?machine_id=${machineId}`, undefined, signal)
-}
-
-// stops watching (thats enough)
-export function stopSession(jobId: number, signal?: AbortSignal) {
-  return post<{ status: string; job_id: number }>(`/sessions/${jobId}/stop`, undefined, signal)
-}
-
 /* ─── Seed ──────────────────────────────────────────────────────── */
 // creates fake data for testing (we love fake data)
 export function seedDemoData(jobId: number, signal?: AbortSignal) {
@@ -144,10 +115,4 @@ export function seedDemoData(jobId: number, signal?: AbortSignal) {
 // deletes EVERYTHING (no take backs)
 export function clearAllData(signal?: AbortSignal) {
   return post<{ ok: boolean; message: string }>('/seed/clear', undefined, signal)
-}
-
-/* ─── Health ────────────────────────────────────────────────────── */
-// checks if the backend is alive (is it tho?)
-export function checkHealth(signal?: AbortSignal) {
-  return get<{ status: string; service: string }>('/health', signal)
 }
