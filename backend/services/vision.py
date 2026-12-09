@@ -4,8 +4,6 @@ yo this talks to chatgpt and asks it to look at pictures of 3d printers lol
 so like, theres reference images in backend/reference_images/ that we send to the ai
 so it knows what defects look like (spaghetti, warping, etc)
 ngl this is the coolest part of the whole project fr fr
-
-TODO: add more reference images or something idk
 """
 
 import base64
@@ -153,7 +151,6 @@ if ref_dir.exists():
     )
 
 # different prompts for different machines (lowkey the 3d printer one is the best)
-# TODO: add prompts for other machines maybe? like a plotter? idk
 PROMPTS = {
     "3d_printer": """
 You are watching a 3D printer (no cap). Look at the print bed and nozzle area.
