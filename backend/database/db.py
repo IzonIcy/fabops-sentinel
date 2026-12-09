@@ -20,6 +20,7 @@ def get_connection():
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row  # this lets us use column names (thank god tbh)
     # Write-ahead logging: readers do not block the writer.
+    conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 

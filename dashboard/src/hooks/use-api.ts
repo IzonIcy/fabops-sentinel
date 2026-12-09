@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface UseApiResult<T> {
   data: T | null
@@ -11,7 +11,8 @@ interface UseApiResult<T> {
 
 // Fetches data and owns the request state. Pass intervalMs to poll. The next
 // request is scheduled only after the previous one settles, so a slow response
-// never overlaps the next tick, and loading only flips on the first load.
+// never overlaps the next tick, and a poll does not clear the screen it is
+// refreshing. A change to deps is a different record, so it does clear.
 export function useApi<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
   deps: unknown[] = [],
@@ -21,45 +22,46 @@ export function useApi<T>(
   const [error, setError] = useState<Error | null>(null)
   const [loading, setLoading] = useState(true)
   const [trigger, setTrigger] = useState(0)
-  const loadedRef = useRef(false)
+
+  const depsKey = JSON.stringify(deps)
 
   const refetch = useCallback(() => {
     setTrigger((n) => n + 1)
   }, [])
 
+  // Runs before the fetch effect below, on mount and whenever the record under
+  // review changes, so a new id never renders the previous record's data.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setData(null)
+    setError(null)
+    setLoading(true)
+  }, [depsKey])
+
   useEffect(() => {
     const abort = new AbortController()
-    let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
-
-    if (!loadedRef.current) {
-      setLoading(true)
-      setError(null)
-    }
 
     fetcher(abort.signal)
       .then((result) => {
-        if (cancelled) return
-        loadedRef.current = true
+        if (abort.signal.aborted) return
         setData(result)
         setError(null)
         setLoading(false)
       })
       .catch((err: Error) => {
-        if (err.name === 'AbortError' || cancelled) return
-        loadedRef.current = true
+        if (err.name === 'AbortError' || abort.signal.aborted) return
         setError(err)
         setLoading(false)
       })
       .finally(() => {
-        if (cancelled || intervalMs === undefined) return
+        if (abort.signal.aborted || intervalMs === undefined) return
         timer = setTimeout(() => {
           setTrigger((n) => n + 1)
         }, intervalMs)
       })
 
     return () => {
-      cancelled = true
       abort.abort()
       if (timer !== undefined) {
         clearTimeout(timer)
