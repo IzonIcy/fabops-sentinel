@@ -12,7 +12,6 @@ import {
 import * as api from "@/lib/api"
 import type { Machine, Job, JobReport } from "@/types"
 import { useApi } from "@/hooks/use-api"
-import { usePolling } from "@/hooks/use-polling"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { StatCard } from "@/components/dashboard/stat-card"
@@ -51,14 +50,17 @@ export default function DashboardPage() {
   const { data: machines, loading: machinesLoading, refetch: refetchMachines } = useApi(
     (signal) => api.getMachines(signal),
     [],
+    5_000,
   )
   const { data: jobs, loading: jobsLoading, refetch: refetchJobs } = useApi(
     (signal) => api.getJobs(undefined, signal),
     [],
+    5_000,
   )
   const { data: reports, loading: reportsLoading, refetch: refetchReports } = useApi(
     (signal) => api.getReports(signal),
     [],
+    5_000,
   )
 
   // auto-sync local cameras with the backend SQLite database
@@ -125,14 +127,6 @@ export default function DashboardPage() {
       }
     }
   }, [refetchMachines])
-
-  // lol refresh every 5 seconds so dashboard doesnt get stale
-  // TODO: maybe make this configurable? idk
-  usePolling(() => {
-    refetchMachines()
-    refetchJobs()
-    refetchReports()
-  }, 5000)
 
   async function handleClearData() {
     setClearing(true)
