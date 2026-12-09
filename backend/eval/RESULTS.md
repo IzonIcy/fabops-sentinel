@@ -2,13 +2,15 @@
 
 `scripts/eval_vision.py` scores the shipped vision call against the labelled frames in `backend/eval/labels.tsv`. Twelve frames, all of `backend/reference_images/`, labelled `normal` or `defect` from the filename tokens. A run sends each frame through `services.vision.analyze_image`, the same function the backend calls for a live camera frame.
 
-## No baseline recorded
+## Baseline
 
-No baseline was recorded in this environment. It has no Ollama binary, no Ollama server, no OpenAI-compatible vision endpoint, no `OPENAI_API_KEY`, and no Docker. The harness refuses to print a number without a model to ask, so the table below is empty on purpose.
+The first baseline is Apple's on-device Foundation Model, run on macOS 27.3 at commit `e07ae10`. The frameworks ships no HTTP server, so a local bridge exposed it as an OpenAI-compatible endpoint; nothing in the repository depends on that bridge.
 
 | Date | Endpoint | Model | Frames | Accuracy | Notes |
 |---|---|---|---|---|---|
-| | | | 12 | not recorded | no endpoint available in the preparing environment |
+| 2026-12-09 | local bridge to the on-device model | apple-foundation-model | 12 | 10/12 (83.3%) | 4/4 normal, 6/8 defect. Both misses are labelled spaghetti frames the model called normal. |
+
+The two misses are the frames where the defect is a string of extruded plastic rather than a shape the model reads as broken. The average confidence on those two answers was 0.98, so the model was not uncertain, it was wrong.
 
 ## Record a baseline
 
