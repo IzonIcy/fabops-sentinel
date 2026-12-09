@@ -4,7 +4,7 @@
 
 ## Baseline
 
-The first baseline is Apple's on-device Foundation Model, run on macOS 27.3 at commit `e07ae10`. The frameworks ships no HTTP server, so a local bridge exposed it as an OpenAI-compatible endpoint; nothing in the repository depends on that bridge.
+The first baseline is Apple's on-device Foundation Model, run on macOS 27.3 at commit `e07ae10`. The framework ships no HTTP server, so a local bridge exposed it as an OpenAI-compatible endpoint; nothing in the repository depends on that bridge.
 
 | Date | Endpoint | Model | Frames | Accuracy | Notes |
 |---|---|---|---|---|---|
