@@ -14,7 +14,6 @@ export interface Job {
   id: number
   machine_id: number
   job_name: string
-  // TODO: make this nullable? idk
   material: string | null
   estimated_duration: number | null
   status: string

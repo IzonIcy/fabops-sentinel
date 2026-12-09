@@ -11,8 +11,6 @@ def generate_incident_report(job_id):
     """
     takes a job id and makes a report with all the AI observations
     returns a dict with the report data (or None if job is gone fr fr)
-
-    TODO: make this return like a PDF or something idk that would be cool
     """
     conn = get_connection()
 

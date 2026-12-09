@@ -69,8 +69,7 @@ def _get_sms_client():
 def send_alert(
     machine_name, status, severity, observation, probable_cause, recommended_action
 ):
-    """sends a text about a problem. returns true if it worked (or false if it didnt lol).
-    TODO: maybe add email too? idk seems like alot of work"""
+    """sends a text about a problem. returns true if it worked (or false if it didnt lol)."""
     client = _get_sms_client()
     if client is None:
         return False
