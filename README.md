@@ -149,7 +149,7 @@ dashboard/                      # Next.js frontend
 │   │   ├── dashboard/          # Widgets, charts, cards
 │   │   ├── layout/             # Sidebar, header, notifications
 │   │   └── ui/                 # Reusable shadcn-style components
-│   ├── hooks/                  # use-api, use-polling
+│   ├── hooks/                  # use-api
 │   ├── lib/                    # API client, utils
 │   └── types/                  # TypeScript type definitions
 ├── package.json

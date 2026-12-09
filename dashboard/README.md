@@ -33,7 +33,7 @@ Next.js 16 (App Router), TypeScript, Tailwind CSS. Polling-based updates from th
 src/
 ├── app/             # pages (app router)
 ├── components/      # camera, dashboard widgets, layout, ui
-├── hooks/           # useApi, usePolling
+├── hooks/           # useApi
 ├── lib/             # API client + utilities
 └── types/           # TypeScript types
 ```
