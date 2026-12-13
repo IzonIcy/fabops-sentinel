@@ -56,6 +56,22 @@ def _save_offending_frame(job_id: int, status: str, image_b64: str) -> str | Non
         return None
 
 
+def machine_for_job(job_id: int) -> dict | None:
+    """The machine a job runs on, or a 404 when the job is gone."""
+    conn = get_connection()
+    job = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+    if not job:
+        conn.close()
+        raise HTTPException(
+            status_code=404, detail="job not found bro (it doesnt exist lol)"
+        )
+    machine = conn.execute(
+        "SELECT * FROM machines WHERE id = ?", (job["machine_id"],)
+    ).fetchone()
+    conn.close()
+    return dict(machine) if machine else None
+
+
 async def process_frame(job_id: int, machine: dict | None, image_b64: str) -> dict:
     """The whole pipeline: AI -> DB -> incident -> SMS. Shared by the sync
     and async endpoints so they behave identically."""
@@ -134,22 +150,7 @@ async def analyze_frame(data: FrameAnalysis):
     sync version - frontend sends a picture -> we send it to GPT -> save the
     result. blocks ~2s while the AI thinks, which is why analyze/async exists
     """
-    conn = get_connection()
-    job = conn.execute("SELECT * FROM jobs WHERE id = ?", (data.job_id,)).fetchone()
-    if not job:
-        conn.close()
-        raise HTTPException(
-            status_code=404, detail="job not found bro (it doesnt exist lol)"
-        )
-
-    machine = conn.execute(
-        "SELECT * FROM machines WHERE id = ?", (job["machine_id"],)
-    ).fetchone()
-    conn.close()
-
-    return await process_frame(
-        data.job_id, dict(machine) if machine else None, data.image
-    )
+    return await process_frame(data.job_id, machine_for_job(data.job_id), data.image)
 
 
 @router.post("/analyze/async", status_code=202)
@@ -158,17 +159,7 @@ async def analyze_frame_async(data: FrameAnalysis, background: BackgroundTasks):
     async version - kicks off the same pipeline in the background and returns
     202 immediately. poll GET /api/frames/analysis/{analysis_id} until done
     """
-    conn = get_connection()
-    job = conn.execute("SELECT * FROM jobs WHERE id = ?", (data.job_id,)).fetchone()
-    if not job:
-        conn.close()
-        raise HTTPException(
-            status_code=404, detail="job not found bro (it doesnt exist lol)"
-        )
-    machine = conn.execute(
-        "SELECT * FROM machines WHERE id = ?", (job["machine_id"],)
-    ).fetchone()
-    conn.close()
+    machine = machine_for_job(data.job_id)
 
     analysis_id = uuid.uuid4().hex
     ANALYSIS_RESULTS[analysis_id] = {"status": "processing"}
@@ -179,13 +170,7 @@ async def analyze_frame_async(data: FrameAnalysis, background: BackgroundTasks):
         for key in list(ANALYSIS_RESULTS.keys())[:overflow]:
             ANALYSIS_RESULTS.pop(key, None)
 
-    background.add_task(
-        _run_analysis,
-        analysis_id,
-        data.job_id,
-        dict(machine) if machine else None,
-        data.image,
-    )
+    background.add_task(_run_analysis, analysis_id, data.job_id, machine, data.image)
 
     return {
         "analysis_id": analysis_id,
