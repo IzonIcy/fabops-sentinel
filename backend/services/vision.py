@@ -126,26 +126,77 @@ else:
 print(f"[vision] endpoint {CONFIG.chat_completions_url} model {CONFIG.model}")
 
 # load reference images at startup (this took me like 4 tries omg)
-REF_GOOD = []
-REF_DEFECT = []
+REFERENCE_MANIFEST = "manifest.json"
+
+
+@dataclass(frozen=True)
+class ReferenceSet:
+    """Encoded reference images for one machine type, plus the manifest slots
+    whose files are not in the folder yet."""
+
+    good: tuple[str, ...]
+    defect: tuple[str, ...]
+    missing: tuple[str, ...]
+
+
+_EMPTY_REFERENCE_SET = ReferenceSet((), (), ())
+
+
+def load_reference_sets(
+    manifest_path: Path, image_dir: Path
+) -> dict[str, ReferenceSet]:
+    """Read the per-type manifest and encode the files that exist.
+
+    A slot with no file is reported in `missing` and left out. It is never
+    filled from another machine type's set, because a printer photo is not a
+    laser or plotter reference.
+    """
+    try:
+        manifest = json.loads(manifest_path.read_text())
+    except FileNotFoundError:
+        print(f"[vision] no reference manifest at {manifest_path}")
+        return {}
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"[vision] could not read {manifest_path.name}: {e}")
+        return {}
+
+    sets: dict[str, ReferenceSet] = {}
+    for machine_type, roles in manifest.items():
+        if not isinstance(roles, dict):
+            print(f"[vision] skipping reference set {machine_type}: not an object")
+            continue
+        encoded: dict[str, tuple[str, ...]] = {}
+        missing: list[str] = []
+        for role in ("good", "defect"):
+            images: list[str] = []
+            for name in roles.get(role) or []:
+                path = image_dir / name
+                if not path.is_file():
+                    missing.append(name)
+                    continue
+                try:
+                    images.append(base64.b64encode(path.read_bytes()).decode("ascii"))
+                except OSError as e:
+                    print(f"[vision] skipping unreadable reference image {name}: {e}")
+                    missing.append(name)
+            encoded[role] = tuple(images)
+        sets[machine_type] = ReferenceSet(
+            good=encoded["good"],
+            defect=encoded["defect"],
+            missing=tuple(missing),
+        )
+    return sets
+
 
 ref_dir = Path(__file__).parent.parent / "reference_images"
-if ref_dir.exists():
-    for f in sorted(ref_dir.iterdir()):
-        if f.suffix.lower() not in (".jpg", ".jpeg", ".png"):
-            continue
-        try:
-            data = base64.b64encode(f.read_bytes()).decode("ascii")
-            name = f.name.lower()
-            if "error" in name or "spagheti" in name:
-                REF_DEFECT.append(data)
-            else:
-                REF_GOOD.append(data)
-        except OSError as e:
-            print(f"[vision] ⚠️  skipping unreadable reference image {f.name}: {e}")
-    print(
-        f"[vision] loaded {len(REF_GOOD)} good + {len(REF_DEFECT)} defect reference images (we got refs fr fr)"
-    )
+REFERENCE_SETS = load_reference_sets(ref_dir / REFERENCE_MANIFEST, ref_dir)
+if REFERENCE_SETS:
+    for _machine_type, _refs in REFERENCE_SETS.items():
+        print(
+            f"[vision] refs for {_machine_type}: "
+            f"{len(_refs.good)} good + {len(_refs.defect)} defect "
+            f"({len(_refs.missing)} slots waiting on a photo)"
+        )
 
 # Machine types the dashboard offers. The dashboard mirrors this list in
 # src/lib/machine-types.ts, so add a type in both places.
@@ -230,10 +281,87 @@ def normalize_severity(value, default="low"):
     return text if text in _SEVERITIES else default
 
 
+def reference_set_for(machine_type):
+    """Reference images for a machine type. Generic camera and unknown types
+    use the 3D printer set, which is the only complete set in the repo."""
+    return REFERENCE_SETS.get(
+        machine_type, REFERENCE_SETS.get("3d_printer", _EMPTY_REFERENCE_SET)
+    )
+
+
 def prompt_for(machine_type):
     """The prompt for a machine type. An unknown type gets the 3D printer one,
     which is what this module did before the type list existed."""
     return PROMPTS.get(machine_type, PROMPTS["3d_printer"])
+
+
+def build_analysis_content(machine_type, image_base64):
+    """The user message: prompt, this type's reference images, then the frame.
+
+    A type with no photos yet omits the reference sections instead of reusing
+    another machine's images.
+    """
+    prompt = prompt_for(machine_type)
+
+    system_prompt = f"""{prompt}
+
+You MUST respond with ONLY valid JSON like this:
+{{
+    "status": "normal",
+    "confidence": 0.95,
+    "observation": "Print looks clean, good first layer adhesion",
+    "probable_cause": null,
+    "recommended_action": "No action needed, job is running fine",
+    "severity": "low"
+}}
+
+Status can be: normal, warning, stop
+Severity can be: low, medium, high
+"""
+
+    # (values are str OR nested dicts for image parts, hence the object value type)
+    content: list[dict[str, object]] = [{"type": "text", "text": system_prompt}]
+    refs = reference_set_for(machine_type)
+
+    if refs.good:
+        content.append({"type": "text", "text": "Reference images of GOOD results:"})
+        for img in refs.good:
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:image/jpeg;base64,{img}",
+                        "detail": "low",
+                    },
+                }
+            )
+
+    if refs.defect:
+        content.append({"type": "text", "text": "Reference images of DEFECTS:"})
+        for img in refs.defect:
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:image/jpeg;base64,{img}",
+                        "detail": "low",
+                    },
+                }
+            )
+
+    if refs.good or refs.defect:
+        content.append({"type": "text", "text": "Now analyze THIS live camera frame:"})
+
+    content.append(
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": f"data:image/jpeg;base64,{image_base64}",
+                "detail": "low",
+            },
+        }
+    )
+    return content
 
 
 async def analyze_image(machine_type, image_base64, api_key=None, config=None):
@@ -253,68 +381,7 @@ async def analyze_image(machine_type, image_base64, api_key=None, config=None):
             "severity": "low",
         }
 
-    prompt = prompt_for(machine_type)
-
-    system_prompt = f"""{prompt}
-
-You MUST respond with ONLY valid JSON like this:
-{{
-    "status": "normal",
-    "confidence": 0.95,
-    "observation": "Print looks clean, good first layer adhesion",
-    "probable_cause": null,
-    "recommended_action": "No action needed, job is running fine",
-    "severity": "low"
-}}
-
-Status can be: normal, warning, stop
-Severity can be: low, medium, high
-"""
-
-    # build the message with reference images if we have them
-    # (values are str OR nested dicts for image parts, hence the object value type)
-    content: list[dict[str, object]] = [{"type": "text", "text": system_prompt}]
-
-    if REF_GOOD:
-        content.append({"type": "text", "text": "Reference images of GOOD prints:"})
-        for img in REF_GOOD:
-            content.append(
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:image/jpeg;base64,{img}",
-                        "detail": "low",
-                    },
-                }
-            )
-
-    if REF_DEFECT:
-        content.append(
-            {"type": "text", "text": "Reference images of DEFECTS (spaghetti/error):"}
-        )
-        for img in REF_DEFECT:
-            content.append(
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:image/jpeg;base64,{img}",
-                        "detail": "low",
-                    },
-                }
-            )
-
-    if REF_GOOD or REF_DEFECT:
-        content.append({"type": "text", "text": "Now analyze THIS live camera frame:"})
-
-    content.append(
-        {
-            "type": "image_url",
-            "image_url": {
-                "url": f"data:image/jpeg;base64,{image_base64}",
-                "detail": "low",
-            },
-        }
-    )
+    content = build_analysis_content(machine_type, image_base64)
 
     # Ollama ignores the bearer token but still accepts the header, so only send
     # it when we actually have one.

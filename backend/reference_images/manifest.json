@@ -1,0 +1,74 @@
+{
+  "3d_printer": {
+    "good": [
+      "003_part.jpg",
+      "005_part.jpg",
+      "017_extrusor_part.jpg",
+      "037_extrusor_part.jpg"
+    ],
+    "defect": [
+      "000_extrusor_part_spagheti.jpg",
+      "007_error_extrusor_part.jpg",
+      "008_error_extrusor_part_spagheti.jpg",
+      "010_spagheti.jpg",
+      "021_error_spagheti.jpg",
+      "023_part_spagheti.jpg",
+      "026_spagheti.jpg",
+      "028_error_extrusor_part_spagheti.jpg"
+    ]
+  },
+  "laser_cutter": {
+    "good": [
+      "laser_cutter_good_1_clean_plywood_cut.jpg",
+      "laser_cutter_good_2_clean_acrylic_edge.jpg",
+      "laser_cutter_good_3_engraved_panel.jpg",
+      "laser_cutter_good_4_metal_marking.jpg"
+    ],
+    "defect": [
+      "laser_cutter_defect_1_edge_burn.jpg",
+      "laser_cutter_defect_2_incomplete_cut.jpg",
+      "laser_cutter_defect_3_charred_surface.jpg",
+      "laser_cutter_defect_4_heavy_smoke.jpg",
+      "laser_cutter_defect_5_open_flame.jpg",
+      "laser_cutter_defect_6_material_shift.jpg",
+      "laser_cutter_defect_7_wrong_focus.jpg",
+      "laser_cutter_defect_8_melted_edge.jpg"
+    ]
+  },
+  "cnc": {
+    "good": [
+      "cnc_good_1_clean_pocket.jpg",
+      "cnc_good_2_clean_edge_finish.jpg",
+      "cnc_good_3_chips_clearing.jpg",
+      "cnc_good_4_secure_clamping.jpg"
+    ],
+    "defect": [
+      "cnc_defect_1_chatter_marks.jpg",
+      "cnc_defect_2_broken_tool.jpg",
+      "cnc_defect_3_workpiece_shift.jpg",
+      "cnc_defect_4_burn_marks.jpg",
+      "cnc_defect_5_chip_packing.jpg",
+      "cnc_defect_6_tool_rubbing.jpg",
+      "cnc_defect_7_melted_plastic.jpg",
+      "cnc_defect_8_crash_damage.jpg"
+    ]
+  },
+  "plotter": {
+    "good": [
+      "plotter_good_1_continuous_lines.jpg",
+      "plotter_good_2_aligned_passes.jpg",
+      "plotter_good_3_registered_paper.jpg",
+      "plotter_good_4_clean_fill.jpg"
+    ],
+    "defect": [
+      "plotter_defect_1_pen_skipping.jpg",
+      "plotter_defect_2_misaligned_layers.jpg",
+      "plotter_defect_3_paper_shift.jpg",
+      "plotter_defect_4_dry_pen.jpg",
+      "plotter_defect_5_ink_blob.jpg",
+      "plotter_defect_6_pen_drag.jpg",
+      "plotter_defect_7_off_page.jpg",
+      "plotter_defect_8_torn_paper.jpg"
+    ]
+  }
+}

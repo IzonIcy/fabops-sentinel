@@ -96,15 +96,15 @@ Open `http://localhost:3000`. Add a machine (3D printer, laser cutter, CNC, pen 
 
 Where frames go depends on `OPENAI_BASE_URL`.
 
-- Local endpoint (loopback, a private address, or the compose `ollama` service): no frame leaves the machine or your own network. The live frame, the twelve reference images, and the prompt all go to the local model.
-- Hosted endpoint (OpenAI, EAON, Groq, anything on the internet): every frame leaves the machine. Each analysis uploads the live frame plus all twelve reference images to that provider. The capture loop runs every 3 seconds by default and `ANALYZE_RATE_LIMIT_PER_MINUTE` caps analysis at 10 per minute, so a monitored job can put up to 600 uploads an hour on the wire.
+- Local endpoint (loopback, a private address, or the compose `ollama` service): no frame leaves the machine or your own network. The live frame, that machine type's reference images, and the prompt all go to the local model.
+- Hosted endpoint (OpenAI, EAON, Groq, anything on the internet): every frame leaves the machine. Each analysis uploads the live frame plus the reference images for that machine type to that provider. The capture loop runs every 3 seconds by default and `ANALYZE_RATE_LIMIT_PER_MINUTE` caps analysis at 10 per minute, so a monitored job can put up to 600 uploads an hour on the wire.
 
 Two things stay on local disk either way: `backend/.env` holds the key and is git-ignored, and `backend/captured_frames/` keeps the frames that triggered a warning or stop.
 
 ## What it does not do yet
 
 - It compares one frame at a time against reference images. Nothing tracks print state across frames, so a slow failure that looks fine in any single frame goes unseen.
-- Detection quality comes from the reference set in `backend/reference_images/`. The stock images catch obvious spaghetti and miss subtler failures on your specific printer or material.
+- Detection quality comes from the reference set in `backend/reference_images/`. The stock 3D printer images catch obvious spaghetti and miss subtler failures on your specific printer or material. The laser cutter, CNC, and plotter sets are empty until real photos are added.
 - Every analysis is a network call to a vision provider. With a hosted one it is a paid call that needs `OPENAI_API_KEY`. With a local one there is no key and no fee, but the verdict is only as good as the model you pulled.
 - Auth is one shared bearer token and storage is SQLite. It is built for local and demo use, not for exposure to the open internet.
 - The Next.js dashboard has no automated tests. The backend has a pytest suite.
@@ -187,12 +187,11 @@ backend/fabops.db               # SQLite database, created at runtime
 
 ## Reference images
 
-The `backend/reference_images/` folder holds the sample images the model compares against:
+`backend/reference_images/manifest.json` lists four good and eight defect slots per machine type. `services/vision.py` attaches only the slots for the type being watched, so a laser analysis no longer gets printer photos.
 
-- Files with `error` or `spagheti` in the name are defect references (spaghetti, warping, etc.)
-- Everything else counts as a good/normal print
+The 3D printer slots are the twelve stock images that were here before. The laser cutter, CNC, and plotter slots are empty until real photos are dropped in; [backend/reference_images/README.md](backend/reference_images/README.md) lists every missing filename and what the shot should show. Missing slots are reported at startup and in `GET /api/debug/env`.
 
-Adding more of your own real failure photos is the easiest way to improve detection.
+Adding your own real failure photos is still the easiest way to improve detection. Drop the file in with the manifest's filename and restart the backend.
 
 ## Vision eval
 
