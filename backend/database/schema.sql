@@ -24,7 +24,6 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE TABLE IF NOT EXISTS frames (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     job_id INTEGER NOT NULL,
-    image_path TEXT,                        -- where the pic is saved (if we keep it)
     status TEXT NOT NULL CHECK(status IN ('normal', 'warning', 'stop', 'unknown')),  -- what the AI thinks (no cap)
     confidence REAL,                        -- how sure the AI is (0.0 to 1.0)
     observation TEXT,                       -- what the AI saw (could be dumb)
@@ -42,7 +41,6 @@ CREATE TABLE IF NOT EXISTS incidents (
     description TEXT,                       -- what actually happened
     root_cause TEXT,                        -- why it happened (probably user error lol)
     severity TEXT CHECK(severity IN ('low', 'medium', 'high')),  -- yeet or nah
-    resolved INTEGER DEFAULT 0,             -- 0 = not fixed yet, 1 = we saved it
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
 );
