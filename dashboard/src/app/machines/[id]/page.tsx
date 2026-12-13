@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { CameraLiveFeed } from "@/components/camera/camera-live-feed"
+import { StatePanel } from "@/components/dashboard/state-panel"
+import { detailContainerVariants, detailItemVariants } from "@/lib/motion"
 
 interface Metric {
   label: string
@@ -46,24 +48,6 @@ const statusConfig: Record<string, { label: string; dotColor: string }> = {
   error: { label: "Error", dotColor: "var(--color-destructive)" },
   stopped: { label: "Stopped", dotColor: "var(--color-destructive)" },
   idle: { label: "Idle", dotColor: "#64748b" },
-}
-
-const severityConfig: Record<string, { dotColor: string; bgColor: string; label: string }> = {
-  normal: { dotColor: "var(--color-success)", bgColor: "rgba(34,197,94,0.08)", label: "Normal" },
-  info: { dotColor: "var(--color-info)", bgColor: "rgba(59,130,246,0.08)", label: "Info" },
-  warning: { dotColor: "var(--color-warning)", bgColor: "rgba(245,158,11,0.08)", label: "Warning" },
-  stop: { dotColor: "var(--color-destructive)", bgColor: "rgba(239,68,68,0.08)", label: "Stop" },
-}
-
-// u know the drill by now lol
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
 }
 
 // loading card thingy
@@ -243,15 +227,15 @@ export default function MachineDetailPage() {
   if (loading) {
     return (
       <motion.div
-        variants={containerVariants}
+        variants={detailContainerVariants}
         initial="hidden"
         animate="show"
         className="space-y-6"
       >
-        <motion.div variants={itemVariants}>
+        <motion.div variants={detailItemVariants}>
           <div className="h-8 w-36 animate-pulse rounded-lg bg-muted" />
         </motion.div>
-        <motion.div variants={itemVariants} className="glass-card rounded-2xl p-6">
+        <motion.div variants={detailItemVariants} className="glass-card rounded-2xl p-6">
           <div className="flex items-center gap-4">
             <div className="size-14 animate-pulse rounded-2xl bg-muted" />
             <div className="space-y-2">
@@ -260,7 +244,7 @@ export default function MachineDetailPage() {
             </div>
           </div>
         </motion.div>
-        <motion.div variants={itemVariants} className="grid grid-cols-4 gap-4">
+        <motion.div variants={detailItemVariants} className="grid grid-cols-4 gap-4">
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
@@ -273,50 +257,41 @@ export default function MachineDetailPage() {
   if (machineError || !machine) {
     return (
       <motion.div
-        variants={containerVariants}
+        variants={detailContainerVariants}
         initial="hidden"
         animate="show"
-        className="flex min-h-[60vh] flex-col items-center justify-center gap-4"
       >
-        <motion.div
-          variants={itemVariants}
-          className="flex size-16 items-center justify-center rounded-2xl bg-[var(--color-destructive-muted)]"
+        <StatePanel
+          icon={AlertTriangle}
+          tone="danger"
+          surface="page"
+          title="Machine not found lol"
+          action={
+            <Link
+              href="/machines"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-border px-4 text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 h-10"
+            >
+              <ArrowLeft className="size-4" />
+              Back to Monitors (run away)
+            </Link>
+          }
         >
-          <AlertTriangle className="size-8 text-[var(--color-destructive)]" />
-        </motion.div>
-        <motion.h2
-          variants={itemVariants}
-          className="text-xl font-semibold text-[var(--color-foreground)]"
-        >
-          Machine not found lol
-        </motion.h2>
-        <motion.p
-          variants={itemVariants}
-          className="text-sm text-[var(--color-muted-foreground)]"
-        >
-          No machine with ID {id} exists. maybe it got yeeted.
-        </motion.p>
-        <motion.div variants={itemVariants}>
-          <Link
-            href="/machines"
-            className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-border px-4 text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 h-10"
-          >
-            <ArrowLeft className="size-4" />
-            Back to Monitors (run away)
-          </Link>
-        </motion.div>
+          <p className="text-sm text-[var(--color-muted-foreground)]">
+            No machine with ID {id} exists. maybe it got yeeted.
+          </p>
+        </StatePanel>
       </motion.div>
     )
   }
 
   return (
     <motion.div
-      variants={containerVariants}
+      variants={detailContainerVariants}
       initial="hidden"
       animate="show"
       className="space-y-6"
     >
-      <motion.div variants={itemVariants}>
+      <motion.div variants={detailItemVariants}>
         <Link
           href="/machines"
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -327,7 +302,7 @@ export default function MachineDetailPage() {
       </motion.div>
 
       <motion.div
-        variants={itemVariants}
+        variants={detailItemVariants}
         className="glass-card rounded-2xl p-6"
       >
         <div className="flex items-center gap-4">
@@ -366,7 +341,7 @@ export default function MachineDetailPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={itemVariants}>
+      <motion.div variants={detailItemVariants}>
         <Tabs defaultValue="overview" className="w-full">
           <TabsList className="mb-1">
             <TabsTrigger value="overview" className="text-sm">
@@ -388,7 +363,7 @@ export default function MachineDetailPage() {
               {metrics.map((metric, i) => (
                 <motion.div
                   key={metric.label}
-                  variants={itemVariants}
+                  variants={detailItemVariants}
                   transition={{ delay: i * 0.03 }}
                 >
                   <div className="glass-card rounded-2xl p-5">
@@ -409,7 +384,7 @@ export default function MachineDetailPage() {
               ))}
             </div>
 
-            <motion.div variants={itemVariants}>
+            <motion.div variants={detailItemVariants}>
               <div className="glass-card rounded-2xl p-5">
                 <h3 className="text-sm font-medium text-[var(--color-foreground)]">
                   Recent Observations
@@ -497,7 +472,7 @@ export default function MachineDetailPage() {
 
           <TabsContent value="history" className="pt-6">
             <motion.div
-              variants={itemVariants}
+              variants={detailItemVariants}
               className="glass-card flex flex-col items-center justify-center rounded-2xl p-16"
             >
               <div className="flex size-20 items-center justify-center rounded-2xl bg-[var(--color-muted)]">

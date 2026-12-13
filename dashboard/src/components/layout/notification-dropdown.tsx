@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bell, AlertTriangle, Info, AlertCircle, X } from "lucide-react"
+import { Bell, AlertTriangle, Info, AlertCircle } from "lucide-react"
 import * as api from "@/lib/api"
-import type { JobReport } from "@/types"
 
 const severityStyles: Record<string, { icon: typeof AlertTriangle; color: string; bg: string }> = {
   high: { icon: AlertTriangle, color: "var(--color-destructive)", bg: "rgba(239,68,68,0.08)" },
@@ -77,8 +76,6 @@ export function NotificationDropdown() {
       fetchNotifications()
     }
   }
-
-  const icon = severityStyles["high"]?.icon ?? AlertTriangle
 
   return (
     <div ref={ref} className="relative">
