@@ -35,13 +35,12 @@ def _client_ip(request: Request) -> str:
 
 
 class PaidEndpointRateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, get_limit=get_analyze_rate_limit):
+    def __init__(self, app):
         super().__init__(app)
-        self._get_limit = get_limit
         self._counts: dict[str, dict] = {}
 
     def _check(self, key: str) -> tuple[bool, int]:
-        limit = self._get_limit()
+        limit = get_analyze_rate_limit()
         if limit <= 0:
             return True, 0
 

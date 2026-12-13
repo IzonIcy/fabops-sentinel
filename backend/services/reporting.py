@@ -63,8 +63,6 @@ def generate_incident_report(job_id):
         severity = "high"  # bro it ded
     elif warning_count > 2:
         severity = "medium"  # not great not terrible
-    elif warning_count > 0:
-        severity = "low"  # like whatever
     else:
         severity = "low"
 
