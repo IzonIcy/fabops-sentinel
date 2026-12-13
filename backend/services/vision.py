@@ -123,10 +123,7 @@ elif CONFIG.is_local:
 else:
     print("[vision] ⚠️  OPENAI_API_KEY is NOT SET, hosted analysis will fail!")
 
-API_BASE_URL = CONFIG.base_url
-API_URL = CONFIG.chat_completions_url
-MODEL = CONFIG.model
-print(f"[vision] endpoint {API_URL} model {MODEL}")
+print(f"[vision] endpoint {CONFIG.chat_completions_url} model {CONFIG.model}")
 
 # load reference images at startup (this took me like 4 tries omg)
 REF_GOOD = []

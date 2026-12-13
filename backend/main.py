@@ -9,7 +9,6 @@ or like: python -m uvicorn main:app --reload (idk either works lol)
 """
 
 from contextlib import asynccontextmanager
-from dotenv import load_dotenv
 from pathlib import Path
 import os
 import uvicorn
@@ -19,36 +18,8 @@ from auth import BearerTokenMiddleware, get_api_token
 from database.db import init_db
 from rate_limit import PaidEndpointRateLimitMiddleware
 from routers import machines, jobs, frames, reports, sessions, seed
-from services.vision import CONFIG as VISION_CONFIG
 
 print("FabOps Sentinel booting up...")
-
-# load .env — using Path resolution so it works no matter where you run from
-_env_file = Path(__file__).parent / ".env"
-if _env_file.exists():
-    load_dotenv(_env_file)
-    print(f"[config] loaded .env from {_env_file}")
-else:
-    print(f"[config] ⚠️  .env file NOT FOUND at {_env_file}")
-    print("[config]    Copy .env.example to .env and add your keys:")
-    print(f"[config]    On Mac/Linux:  cp {_env_file}.example {_env_file}")
-    print(f"[config]    On Windows:    copy {_env_file}.example {_env_file}")
-    print(f"[config]    cwd={Path.cwd()}, __file__={__file__}")
-
-# check if the API key was loaded (saves us from debugging later lol)
-# NOTE: never print key material here — boot logs get pasted into bug reports
-_api_key = VISION_CONFIG.api_key
-if _api_key:
-    print("[config] OPENAI_API_KEY loaded ✓")
-elif VISION_CONFIG.is_local:
-    print("[config] no OPENAI_API_KEY set, local vision endpoint needs none")
-else:
-    print("[config] ⚠️  WARNING: OPENAI_API_KEY not found in .env!")
-print(
-    f"[config] vision endpoint = {VISION_CONFIG.chat_completions_url} "
-    f"(local={VISION_CONFIG.is_local})"
-)
-print(f"[config] vision model = {VISION_CONFIG.model}")
 
 
 @asynccontextmanager
