@@ -9,8 +9,12 @@ The first baseline is Apple's on-device Foundation Model, run on macOS 27.3 at c
 | Date | Endpoint | Model | Frames | Accuracy | Notes |
 |---|---|---|---|---|---|
 | 2026-12-09 | local bridge to the on-device model | apple-foundation-model | 12 | 10/12 (83.3%) | 4/4 normal, 6/8 defect. Both misses are labelled spaghetti frames the model called normal. |
+| 2026-12-13 | local bridge to the on-device model | apple-foundation-model | 12 | 9/12 (75.0%) | 2/4 normal, 7/8 defect. Both normal misses called layer shifting at 0.88 and 0.92; the defect miss is a spaghetti frame called normal at 0.98. Run after the prompt gained a plotter and a camera variant, so it is not a like-for-like comparison with the row above. |
 
 The two misses are the frames where the defect is a string of extruded plastic rather than a shape the model reads as broken. The average confidence on those two answers was 0.98, so the model was not uncertain, it was wrong.
+
+The second run moved one point the other way. Every frame the first run missed but the second caught was a defect, and the two frames it lost were both healthy parts it described as "layers slightly misaligned, rough surface texture", which is the WARNING layer-shifting entry. Read that as the prompt being read too eagerly on healthy prints rather than the model seeing something real: the two answered frames are `017_extrusor_part.jpg` and `037_extrusor_part.jpg`, and their labels say normal. The prompt changed between the rows (a plotter prompt, a camera prompt, and "GOOD results" replacing "GOOD prints"), so the direction of the difference is suggestive, not proven, and the run-to-run noise on 12 frames is one frame.
+
 
 ## Record a baseline
 
