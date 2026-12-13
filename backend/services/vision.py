@@ -291,8 +291,7 @@ Severity can be: low, medium, high
                 if "```" in raw_content:
                     parts = raw_content.split("```")
                     json_part = parts[1]
-                    if json_part.startswith("json"):
-                        json_part = json_part[4:]
+                    json_part = json_part.removeprefix("json")
                     result = json.loads(json_part)
                 else:
                     print("couldnt parse ai response:", raw_content)
@@ -307,12 +306,12 @@ Severity can be: low, medium, high
                 "severity": result.get("severity", "low"),
             }
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - an unreachable model returns a result, not a crash
         print(f"ai analysis failed (bro what did u do): {e}")
         return {
             "status": "unknown",
             "confidence": 0.0,
-            "observation": f"AI analysis failed: {str(e)} (ngl this is kinda embarrasing)",
+            "observation": f"AI analysis failed: {e!s} (ngl this is kinda embarrasing)",
             "probable_cause": None,
             "recommended_action": "Check your API key and internet. Or yell at the printer idk.",
             "severity": "low",
