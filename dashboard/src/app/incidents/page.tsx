@@ -5,6 +5,7 @@ import { motion } from "framer-motion"
 import Link from "next/link"
 import {
   ShieldCheck,
+  AlertTriangle,
   Lightbulb,
   Sparkles,
   Monitor,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
@@ -46,7 +48,7 @@ const filters: { key: FilterKey; label: string }[] = [
 // the incidents page (where we see all the bad stuff that happened)
 export default function IncidentsPage() {
   const [filter, setFilter] = useState<FilterKey>("all")
-  const { data: reports, loading } = useApi(getReports)
+  const { data: reports, loading, error } = useApi(getReports)
 
   // flatten all incidents from all reports into one big array lol
   const incidents = useMemo<IncidentWithReport[]>(() => {
@@ -129,6 +131,23 @@ export default function IncidentsPage() {
             </motion.div>
           ))}
         </div>
+      ) : error ? (
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={AlertTriangle}
+            tone="danger"
+            title="oof failed to load incidents"
+            action={
+              <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+                Try Again lol
+              </Button>
+            }
+          >
+            <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
+              {error.message || "The incident list is unknown, not clear."}
+            </p>
+          </StatePanel>
+        </motion.div>
       ) : filtered.length === 0 ? (
         <motion.div variants={itemVariants}>
           <StatePanel
