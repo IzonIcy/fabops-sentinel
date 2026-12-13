@@ -6,7 +6,7 @@ todo: add more tests when we have time (we wont lol)
 """
 
 from fastapi.testclient import TestClient
-from database.db import DB_PATH, init_db, seed_data
+from database.db import DB_PATH, init_db
 
 # this needs to be before importing main so the db is fresh (ngl this was a pain to figure out)
 if DB_PATH.exists():
@@ -22,7 +22,6 @@ def setup_module():
     if DB_PATH.exists():
         DB_PATH.unlink()
     init_db()
-    seed_data()
 
 
 def _create_camera(name="Test Cam", device_id="cam_123"):

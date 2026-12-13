@@ -22,10 +22,9 @@ def app_with_middleware():
 
 
 def init_db_fresh():
-    from database.db import init_db, seed_data
+    from database.db import init_db
 
     init_db()
-    seed_data()
 
 
 @pytest.fixture(autouse=True)
