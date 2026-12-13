@@ -21,5 +21,3 @@ class FrameAnalysis(BaseModel):
 
     job_id: int
     image: str  # base64 encoded image from the camera (very long string btw)
-
-
