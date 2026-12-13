@@ -15,6 +15,7 @@ import {
   Clock,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { machineTypeLabel } from "@/lib/machine-types"
 import { useApi } from "@/hooks/use-api"
 import { getReport } from "@/lib/api"
 import type { JobReport } from "@/types"
@@ -158,11 +159,7 @@ export default function ReportDetailPage() {
             <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
               {report.machine_name}
               <span className="mx-2 text-[var(--color-muted-foreground)]/40">|</span>
-              {report.machine_type === "3d_printer"
-                ? "3D Printer"
-                : report.machine_type === "laser_cutter"
-                  ? "Laser Cutter"
-                  : "CNC"}
+              {machineTypeLabel(report.machine_type)}
             </p>
           </div>
           <Badge

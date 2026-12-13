@@ -72,6 +72,11 @@ export function updateMachineStatus(id: number, status: string, signal?: AbortSi
   return patch<Machine>(`/machines/${id}/status?status=${encodeURIComponent(status)}`, signal)
 }
 
+// changes what the machine is, which picks its vision prompt and references
+export function updateMachineType(id: number, machineType: string, signal?: AbortSignal) {
+  return patch<Machine>(`/machines/${id}/type?machine_type=${encodeURIComponent(machineType)}`, signal)
+}
+
 /* ─── Jobs ─────────────────────────────────────────────────────── */
 // fetches all jobs
 export function getJobs(signal?: AbortSignal) {

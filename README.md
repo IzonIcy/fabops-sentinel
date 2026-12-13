@@ -2,7 +2,7 @@
 
 This repository is `IzonIcy/fabops-sentinel`. It was named `Hackathon-Ryan-June` until 20 November 2026, and GitHub redirects the old URL.
 
-FabOps Sentinel watches a 3D printer, laser cutter, or CNC machine through a webcam, sends every frame to a vision model, and texts you when a part goes wrong, for anyone running a print farm or a laser cutter who wants an alert instead of a babysitter.
+FabOps Sentinel watches a 3D printer, laser cutter, CNC machine, or pen plotter through a webcam, sends every frame to a vision model, and texts you when a part goes wrong, for anyone running a print farm or a laser cutter who wants an alert instead of a babysitter.
 
 ```sh
 docker compose up --build
@@ -90,7 +90,7 @@ bun install
 bun run dev
 ```
 
-Open `http://localhost:3000`. Add a machine (3D printer, laser cutter, CNC, or generic camera), click "Watch It" to start a monitoring session, and point the webcam at the machine. Frames get analyzed automatically while the session is active, or click "Analyze Now" for a manual check.
+Open `http://localhost:3000`. Add a machine (3D printer, laser cutter, CNC, pen plotter, or generic camera), click "Watch It" to start a monitoring session, and point the webcam at the machine. The machine type picks the vision prompt, and you can switch it from the machine's page. Frames get analyzed automatically while the session is active, or click "Analyze Now" for a manual check.
 
 ## Privacy
 
@@ -169,6 +169,7 @@ backend/fabops.db               # SQLite database, created at runtime
 | `GET` | `/api/machines/{id}` | Get machine details |
 | `DELETE` | `/api/machines/{id}` | Delete a machine |
 | `PATCH` | `/api/machines/{id}/status` | Update machine status |
+| `PATCH` | `/api/machines/{id}/type` | Change the machine type, which selects its prompt |
 | `GET` | `/api/jobs` | List jobs |
 | `POST` | `/api/jobs` | Create a job |
 | `GET` | `/api/jobs/{id}` | Get job details |

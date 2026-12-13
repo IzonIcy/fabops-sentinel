@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { StatePanel } from "@/components/dashboard/state-panel"
 import { containerVariants, itemVariants } from "@/lib/motion"
+import { MACHINE_TYPES, machineTypeLabel } from "@/lib/machine-types"
 import * as api from "@/lib/api"
 
 interface DetectedCam {
@@ -29,6 +30,7 @@ export default function MachinesPage() {
   const [cameras, setCameras] = useState<DetectedCam[]>([])
   const [errorMsg, setErrorMsg] = useState("")
   const [watchingDevice, setWatchingDevice] = useState<string | null>(null)
+  const [typeByDevice, setTypeByDevice] = useState<Record<string, string>>({})
 
   // step 1: try to detect cams right away (hopefully this works lol)
   useEffect(() => {
@@ -103,6 +105,7 @@ export default function MachinesPage() {
 
   async function handleWatch(cam: DetectedCam) {
     setWatchingDevice(cam.deviceId)
+    const machineType = typeByDevice[cam.deviceId] ?? "camera"
     try {
       // see if we already have a machine for this camera (no cap)
       const machines = await api.getMachines()
@@ -114,7 +117,10 @@ export default function MachinesPage() {
         machine = await api.createMachine({
           name,
           device_id: cam.deviceId,
+          machine_type: machineType,
         })
+      } else if (machine.machine_type !== machineType) {
+        machine = await api.updateMachineType(machine.id, machineType)
       }
 
       router.push(`/machines/${machine.id}`)
@@ -298,10 +304,30 @@ export default function MachinesPage() {
                       {cam.label}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
-                      Camera Monitor
+                      {machineTypeLabel(typeByDevice[cam.deviceId] ?? "camera")}
                     </p>
                   </div>
                 </div>
+
+                <label className="mt-4 block text-xs text-muted-foreground">
+                  Machine type
+                  <select
+                    value={typeByDevice[cam.deviceId] ?? "camera"}
+                    onChange={(event) =>
+                      setTypeByDevice((current) => ({
+                        ...current,
+                        [cam.deviceId]: event.target.value,
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-[var(--color-card-border)] bg-[var(--color-card)] px-2 py-1.5 text-sm text-[var(--color-foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {MACHINE_TYPES.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
                 <div className="mt-4 flex items-center gap-2">
                   <span className="status-dot idle" />

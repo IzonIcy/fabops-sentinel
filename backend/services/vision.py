@@ -147,6 +147,16 @@ if ref_dir.exists():
         f"[vision] loaded {len(REF_GOOD)} good + {len(REF_DEFECT)} defect reference images (we got refs fr fr)"
     )
 
+# Machine types the dashboard offers. The dashboard mirrors this list in
+# src/lib/machine-types.ts, so add a type in both places.
+MACHINE_TYPES = {
+    "3d_printer": "3D Printer",
+    "laser_cutter": "Laser Cutter",
+    "cnc": "CNC Router",
+    "plotter": "Pen Plotter",
+    "camera": "Generic Camera",
+}
+
 # different prompts for different machines (lowkey the 3d printer one is the best)
 PROMPTS = {
     "3d_printer": """
@@ -180,6 +190,30 @@ You are watching a CNC router or mill. Look at the cutting area and workpiece.
 - WARNING: workpiece shifting, tool making rough noise (chatter), chips building up (thats not good lol)
 - STOP: workpiece came loose, tool broken, zero position lost, crash (she's done for)
 """,
+    "plotter": """
+You are watching a pen plotter. Look at the paper, the pen, and the carriage.
+A plotter fails differently from a 3D printer, so judge the page, not a print bed.
+
+NORMAL: pen lines are continuous and even, passes line up with each other, paper has not moved.
+
+WARNING - minor issues (worth a look, not a ruined sheet yet):
+- PEN SKIPPING: gaps or dry spots inside a stroke where the pen stops marking
+- MISALIGNED LAYERS: later passes or colours offset from earlier ones, registration drifting
+- PAPER SHIFT: the sheet creeping or rotating slightly between passes
+- INK BLOBS: excess ink pooling at a corner or stroke start
+
+STOP - major failure (the drawing is gone):
+- NO MARK: the pen has stopped touching the paper entirely
+- LAYERS BADLY MISALIGNED: passes offset far enough that the drawing is ruined
+- PAPER SHIFTED OFF: the sheet has moved out of registration or off the bed
+- PEN OR CARRIAGE JAM: the carriage has crashed, the pen is dragging or snapped
+""",
+    "camera": """
+You are watching a machine through a fixed camera. Judge only what this frame shows.
+- NORMAL: the machine is running, the workpiece is where it should be, no smoke, sparks, or loose material
+- WARNING: unusual smoke, sparks, or debris, the workpiece shifting, or anything that looks off but has not failed yet
+- STOP: fire, heavy smoke, a part thrown or fallen, a collision, or visible damage to the machine
+""",
 }
 
 
@@ -194,6 +228,12 @@ def normalize_severity(value, default="low"):
     """
     text = str(value).strip().lower() if value is not None else ""
     return text if text in _SEVERITIES else default
+
+
+def prompt_for(machine_type):
+    """The prompt for a machine type. An unknown type gets the 3D printer one,
+    which is what this module did before the type list existed."""
+    return PROMPTS.get(machine_type, PROMPTS["3d_printer"])
 
 
 async def analyze_image(machine_type, image_base64, api_key=None, config=None):
@@ -213,7 +253,7 @@ async def analyze_image(machine_type, image_base64, api_key=None, config=None):
             "severity": "low",
         }
 
-    prompt = PROMPTS.get(machine_type, PROMPTS["3d_printer"])
+    prompt = prompt_for(machine_type)
 
     system_prompt = f"""{prompt}
 
