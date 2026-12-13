@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
+import type { SeverityLevel } from "@/types"
 import { getReports } from "@/lib/api"
 import { containerVariants, itemVariants, headerVariants } from "@/lib/motion"
 import { collectIncidents } from "@/lib/reports"
@@ -28,7 +29,7 @@ type FilterKey = "all" | "high" | "medium" | "low"
 interface IncidentWithReport {
   title: string
   description: string
-  severity: string
+  severity: SeverityLevel
   rootCause: string | null
   recommendedAction: string | null
   jobId: number

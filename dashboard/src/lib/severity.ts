@@ -1,16 +1,18 @@
-export const severityBorderColor: Record<string, string> = {
+import type { SeverityLevel } from "@/types"
+
+export const severityBorderColor: Record<SeverityLevel, string> = {
   high: "border-l-[var(--color-destructive)]",
   medium: "border-l-[var(--color-warning)]",
   low: "border-l-[var(--color-success)]",
 }
 
-export const severityBadgeVariant: Record<string, "danger" | "warning" | "info"> = {
+export const severityBadgeVariant: Record<SeverityLevel, "danger" | "warning" | "info"> = {
   high: "danger",
   medium: "warning",
   low: "info",
 }
 
-export const severityTextColor: Record<string, string> = {
+export const severityTextColor: Record<SeverityLevel, string> = {
   high: "var(--color-destructive)",
   medium: "var(--color-warning)",
   low: "var(--color-success)",
