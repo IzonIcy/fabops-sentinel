@@ -4,7 +4,8 @@
 #   docker compose exec ollama ollama pull llava
 #
 # Backend needs an .env in backend/ (copy from backend/.env.example). Twilio
-# keys are optional (SMS alerts disable themselves without them).
+# and SMTP settings are optional (each alert channel disables itself without
+# them).
 #
 # Vision points at the `ollama` service by default, so no frame leaves the
 # machine and no API key is needed. Export OPENAI_BASE_URL and OPENAI_MODEL to

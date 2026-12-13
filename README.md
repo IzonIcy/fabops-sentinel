@@ -2,7 +2,7 @@
 
 This repository is `IzonIcy/fabops-sentinel`. It was named `Hackathon-Ryan-June` until 20 November 2026, and GitHub redirects the old URL.
 
-FabOps Sentinel watches a 3D printer, laser cutter, CNC machine, or pen plotter through a webcam, sends every frame to a vision model, and texts you when a part goes wrong, for anyone running a print farm or a laser cutter who wants an alert instead of a babysitter.
+FabOps Sentinel watches a 3D printer, laser cutter, CNC machine, or pen plotter through a webcam, sends every frame to a vision model, and texts or emails you when a part goes wrong, for anyone running a print farm or a laser cutter who wants an alert instead of a babysitter.
 
 ```sh
 docker compose up --build
@@ -14,7 +14,7 @@ The capture above is the dashboard with a seeded demo session. The vision verdic
 
 ## How it works
 
-A camera watches the machine. When you start monitoring a job from the dashboard, the capture loop grabs a frame every few seconds and posts it to `POST /api/frames/analyze`. The backend sends that frame along with your reference images of good and failed prints to an OpenAI-compatible vision API, stores the verdict, and fires a Twilio SMS when the result is a warning or stop. Warning and stop verdicts also open an incident and save the frame under `backend/captured_frames/`. The dashboard polls the API, so live status, incidents, analytics, and reports stay current without holding a socket. "Analyze Now" runs one analysis on demand.
+A camera watches the machine. When you start monitoring a job from the dashboard, the capture loop grabs a frame every few seconds and posts it to `POST /api/frames/analyze`. The backend sends that frame along with your reference images of good and failed prints to an OpenAI-compatible vision API, stores the verdict, and fires a Twilio SMS and an SMTP email when the result is a warning or stop. Warning and stop verdicts also open an incident and save the frame under `backend/captured_frames/`. The dashboard polls the API, so live status, incidents, analytics, and reports stay current without holding a socket. "Analyze Now" runs one analysis on demand.
 
 ## Run it
 
@@ -26,7 +26,7 @@ docker compose up --build
 docker compose exec ollama ollama pull llava
 ```
 
-Compose starts the backend on port 8000, the dashboard on 3000, and Ollama on 11434. Twilio keys are optional; the SMS path turns itself off when they are absent.
+Compose starts the backend on port 8000, the dashboard on 3000, and Ollama on 11434. Twilio and SMTP settings are optional; each alert channel turns itself off when its settings are absent.
 
 The backend talks to the `ollama` service over `OPENAI_BASE_URL=http://ollama:11434/v1`, which compose sets for you. The pull in the third line is the one manual step: the container has no model until you fetch one, and `llava` is the default name the backend asks for. `llama3.2-vision` and `qwen2.5vl` work too, but pull the same name you give `OPENAI_MODEL`.
 
@@ -61,6 +61,7 @@ Edit `.env` (it is git-ignored; `.env.example` is the template, never commit rea
 | `FABOPS_API_TOKEN` | recommended | Any long random string. Enables bearer auth on all `/api` routes |
 | `NEXT_PUBLIC_FABOPS_API_TOKEN` | with token auth | Same value for the Next.js dashboard's API client |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`, `TWILIO_PHONE_NUMBER`, `ALERT_PHONE_NUMBER` | no | Twilio SMS alerts |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TO` | no | SMTP email alerts. Host, from, and to required; port defaults to 587 |
 
 A note on security: with `FABOPS_API_TOKEN` set, every `/api` route requires an `Authorization: Bearer <your-token>` header (`/api/health` excepted). Without a token configured, the API only serves loopback clients and rejects everything else with a `503`, so an accidentally exposed port is not an open API. The `/api/debug/*` routes stay disabled unless you set `FABOPS_DEBUG=1`. Frame analysis is rate limited per client at 10 requests per minute by default, tunable with `ANALYZE_RATE_LIMIT_PER_MINUTE`.
 
@@ -135,7 +136,7 @@ backend/                        # Python FastAPI backend
 │   └── sessions.py             # Start/stop monitoring sessions
 ├── services/
 │   ├── vision.py               # Calls the vision API
-│   ├── notifications.py        # Twilio SMS alerts
+│   ├── notifications.py        # Twilio SMS and SMTP email alerts
 │   └── reporting.py            # Report building
 ├── reference_images/           # Reference images for defect detection
 ├── requirements.txt
@@ -206,13 +207,17 @@ backend/.venv/bin/python scripts/eval_vision.py \
 
 The script prints one line per frame, a per-label split, and overall accuracy. With no endpoint answering it prints one line and exits 2. `backend/eval/RESULTS.md` records what has actually been measured.
 
-## SMS alerts (optional)
+## Alerts (optional)
+
+SMS goes through Twilio:
 
 1. Sign up at [Twilio](https://console.twilio.com)
 2. Get your Account SID, API Key SID, and API Key Secret
 3. Add them to `.env`, plus `TWILIO_PHONE_NUMBER` (your Twilio number) and `ALERT_PHONE_NUMBER` (your cell)
 
-When a `warning` or `stop` condition comes back from an analysis, you get a text. Repeat warnings on the same job are muted for 10 minutes; `stop` alerts always send.
+Email goes through any SMTP server. Set `SMTP_HOST`, `SMTP_FROM`, and `SMTP_TO`; `SMTP_PORT` defaults to 587, and `SMTP_USER` plus `SMTP_PASSWORD` are needed only when the server requires a login. Leave the block out to keep email off.
+
+When a `warning` or `stop` condition comes back from an analysis, you get a text and an email on whichever channels are configured. A mail failure never blocks the text. Repeat warnings on the same job are muted for 10 minutes; `stop` alerts always send.
 
 ## Running tests
 
@@ -231,7 +236,7 @@ cd dashboard && bun install && bun run lint && bun run build
 | Backend | Python, FastAPI, SQLite, httpx |
 | Dashboard | Next.js (App Router), React, TypeScript, Tailwind CSS |
 | AI | OpenAI-compatible vision API (EAON, OpenAI, Groq, etc.) |
-| Alerts | Twilio SMS |
+| Alerts | Twilio SMS, SMTP email |
 
 ## Credits
 
