@@ -1,6 +1,6 @@
 # FabOps Sentinel
 
-Vision monitoring for 3D printers, laser cutters, and CNC machines. A camera captures frames, an OpenAI-compatible vision API judges them against reference images, and a warning or stop verdict sends an SMS. A Next.js dashboard shows live state, incidents, analytics, and reports.
+Vision monitoring for 3D printers, laser cutters, and CNC machines. A camera captures frames, an OpenAI-compatible vision API judges them against reference images, and a warning or stop verdict sends an SMS and an email. A Next.js dashboard shows live state, incidents, analytics, and reports.
 
 ## Two surfaces
 
@@ -27,7 +27,7 @@ cd dashboard && npm run lint && npm run build
 
 ## Data flow
 
-The dashboard starts a monitoring job. The capture loop posts frames to `POST /api/frames/analyze`. The backend sends the frame plus reference images to the vision API, stores the verdict, and fires Twilio when the verdict is warning or stop. The dashboard polls for state, so it does not hold a socket.
+The dashboard starts a monitoring job. The capture loop posts frames to `POST /api/frames/analyze`. The backend sends the frame plus reference images to the vision API, stores the verdict, and fires Twilio and SMTP when the verdict is warning or stop. The dashboard polls for state, so it does not hold a socket.
 
 ## Conventions
 

@@ -103,7 +103,14 @@ def debug_env():
         "base_url": vision.CONFIG.base_url,
         "model": vision.CONFIG.model,
         "local_endpoint": vision.CONFIG.is_local,
-        "reference_images": f"{len(vision.REF_GOOD)} good, {len(vision.REF_DEFECT)} defect",
+        "reference_images": {
+            machine_type: {
+                "good": len(refs.good),
+                "defect": len(refs.defect),
+                "missing": len(refs.missing),
+            }
+            for machine_type, refs in vision.REFERENCE_SETS.items()
+        },
         "note": "Go to http://localhost:8000/api/debug/env in your browser to check",
     }
 

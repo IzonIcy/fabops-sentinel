@@ -72,6 +72,11 @@ export function updateMachineStatus(id: number, status: string, signal?: AbortSi
   return patch<Machine>(`/machines/${id}/status?status=${encodeURIComponent(status)}`, signal)
 }
 
+// changes what the machine is, which picks its vision prompt and references
+export function updateMachineType(id: number, machineType: string, signal?: AbortSignal) {
+  return patch<Machine>(`/machines/${id}/type?machine_type=${encodeURIComponent(machineType)}`, signal)
+}
+
 /* ─── Jobs ─────────────────────────────────────────────────────── */
 // fetches all jobs
 export function getJobs(signal?: AbortSignal) {
@@ -103,6 +108,21 @@ export function getReports(signal?: AbortSignal) {
 // gets ONE specific report by job id
 export function getReport(jobId: number, signal?: AbortSignal) {
   return get<JobReport>(`/reports/${jobId}`, signal)
+}
+
+// downloads the Markdown export the backend builds from the same report dict
+export async function downloadReportMarkdown(jobId: number): Promise<void> {
+  const res = await fetch(`${BASE}/reports/${jobId}/export`, { headers: authHeaders() })
+  if (!res.ok) throw new ApiError(res.status, await res.text())
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `fabops-report-${jobId}.md`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
 /* ─── Seed ──────────────────────────────────────────────────────── */

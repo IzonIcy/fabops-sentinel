@@ -19,7 +19,7 @@ import type { Machine, Job } from "@/types"
 import * as api from "@/lib/api"
 import { useApi } from "@/hooks/use-api"
 import { cn, formatDate } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
+import { MACHINE_TYPES } from "@/lib/machine-types"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
@@ -67,6 +67,7 @@ export default function MachineDetailPage() {
   const [isMonitoring, setIsMonitoring] = useState(false)
   const [activeJobId, setActiveJobId] = useState<number | null>(null)
   const [seeding, setSeeding] = useState(false)
+  const [typeError, setTypeError] = useState("")
   const [hasAutoStarted, setHasAutoStarted] = useState(false)
 
   const {
@@ -134,6 +135,18 @@ export default function MachineDetailPage() {
       refetchJobs()
     } catch {
       // silently fail (shhh)
+    }
+  }
+
+  // switch the machine type, which changes the vision prompt and references
+  const handleTypeChange = async (machineType: string) => {
+    if (!machine || machineType === machine.machine_type) return
+    setTypeError("")
+    try {
+      await api.updateMachineType(machine.id, machineType)
+      refetchMachine()
+    } catch {
+      setTypeError("Could not update the machine type.")
     }
   }
 
@@ -314,10 +327,22 @@ export default function MachineDetailPage() {
               <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-foreground)]">
                 {machine.name}
               </h1>
-              <Badge variant="info" className="px-3 py-0.5 text-xs font-medium">
-                Camera
-              </Badge>
+              <select
+                value={machine.machine_type}
+                onChange={(event) => handleTypeChange(event.target.value)}
+                aria-label="Machine type"
+                className="rounded-lg border border-[var(--color-card-border)] bg-[var(--color-card)] px-2 py-1 text-xs font-medium text-[var(--color-foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {MACHINE_TYPES.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </select>
             </div>
+            {typeError && (
+              <p className="mt-2 text-xs text-[var(--color-destructive)]">{typeError}</p>
+            )}
             <div className="mt-2 flex items-center gap-3">
               <span className="relative flex size-2">
                 <span

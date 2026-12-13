@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS machines (
     id INTEGER PRIMARY KEY AUTOINCREMENT,  -- dont touch this its auto lol
     name TEXT NOT NULL,                     -- like "ender 3" or "laser boi"
-    machine_type TEXT NOT NULL DEFAULT 'camera',  -- wutcha got: camera, 3d_printer, laser_cutter, cnc
+    machine_type TEXT NOT NULL DEFAULT 'camera',  -- wutcha got: camera, 3d_printer, laser_cutter, cnc, plotter
     device_id TEXT,                         -- some random serial or whatever idk
     status TEXT NOT NULL DEFAULT 'idle' CHECK(status IN ('idle', 'running', 'paused', 'stopped')),  -- what dis machine doin rn
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  -- when we first met this machine 🥹

@@ -3,8 +3,18 @@
 from database.db import get_connection
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from services.vision import MACHINE_TYPES
 
 router = APIRouter(prefix="/api/machines", tags=["machines"])
+
+
+def _require_known_type(machine_type: str) -> None:
+    """Reject a type the prompt and reference sets do not know."""
+    if machine_type not in MACHINE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"machine_type has to be one of: {sorted(MACHINE_TYPES)}",
+        )
 
 
 class CreateMachineRequest(BaseModel):
@@ -27,6 +37,8 @@ def list_machines():
 @router.post("")
 def create_machine(req: CreateMachineRequest):
     """creates a new machine (camera monitor) - welcome to the family lil guy"""
+    _require_known_type(req.machine_type)
+
     conn = get_connection()
     cur = conn.execute(
         "INSERT INTO machines (name, machine_type, device_id) VALUES (?, ?, ?)",
@@ -76,6 +88,28 @@ def update_machine_status(machine_id: int, status: str):
     if not machine:
         raise HTTPException(
             status_code=404, detail="machine not found (where did it go fr fr)"
+        )
+    return dict(machine)
+
+
+@router.patch("/{machine_id}/type")
+def update_machine_type(machine_id: int, machine_type: str):
+    """changes what kind of machine this is, which picks its prompt and refs"""
+    _require_known_type(machine_type)
+
+    conn = get_connection()
+    conn.execute(
+        "UPDATE machines SET machine_type = ? WHERE id = ?", (machine_type, machine_id)
+    )
+    conn.commit()
+    machine = conn.execute(
+        "SELECT * FROM machines WHERE id = ?", (machine_id,)
+    ).fetchone()
+    conn.close()
+
+    if not machine:
+        raise HTTPException(
+            status_code=404, detail="machine not found (what are you even updating)"
         )
     return dict(machine)
 

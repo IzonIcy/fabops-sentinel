@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Printer, Zap, Cpu, Eye, Camera } from "lucide-react"
+import { Printer, Zap, Cpu, Eye, Camera, PenLine } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -17,6 +17,7 @@ const machineIcons: Record<string, LucideIcon> = {
   "3d_printer": Printer,
   laser_cutter: Zap,
   cnc: Cpu,
+  plotter: PenLine,
   camera: Camera,
 }
 

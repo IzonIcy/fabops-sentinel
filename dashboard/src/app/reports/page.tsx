@@ -11,6 +11,7 @@ import {
   Scan,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { machineTypeLabel } from "@/lib/machine-types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -189,13 +190,7 @@ export default function ReportsPage() {
                   <div className="mt-2 text-xs text-[var(--color-muted-foreground)]">
                     {report.machine_name}
                     <span className="mx-1.5 text-[var(--color-muted-foreground)]/40">|</span>
-                    {report.machine_type === "3d_printer"
-                      ? "3D Printer"
-                      : report.machine_type === "laser_cutter"
-                        ? "Laser Cutter"
-                        : report.machine_type === "cnc"
-                          ? "CNC"
-                          : "Camera"}
+                    {machineTypeLabel(report.machine_type)}
                   </div>
 
                   <div className="mt-3 flex items-center gap-3 text-xs text-[var(--color-muted-foreground)]">
