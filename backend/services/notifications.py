@@ -2,6 +2,7 @@
 
 import os
 import time
+
 from twilio.rest import Client
 
 # just make the client once at startup (twilio is lowkey confusing ngl)
@@ -33,9 +34,9 @@ def should_send_alert(job_id: int, status: str) -> bool:
 
     now = time.monotonic()
     last = _last_alert_at.get((job_id, status))
-    if last is not None and (now - last) < _cooldown_seconds():
-        return False
-    return True
+    if last is None:
+        return True
+    return (now - last) >= _cooldown_seconds()
 
 
 def mark_alert_sent(job_id: int, status: str) -> None:
@@ -92,6 +93,6 @@ def send_alert(
         client.messages.create(body=msg, from_=from_num, to=to_num)
         print(f"[sms] text sent to {to_num} (they gonna freak out fr fr)")
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - a failed text must not fail the request
         print(f"[sms] failed (twilio refund plz): {e}")
         return False

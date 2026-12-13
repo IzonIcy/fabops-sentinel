@@ -1,7 +1,6 @@
 """provider resolution tests, no network"""
 
 import pytest
-
 from services.vision import (
     DEFAULT_BASE_URL,
     DEFAULT_HOSTED_MODEL,

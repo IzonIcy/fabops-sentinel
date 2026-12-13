@@ -1,10 +1,9 @@
 """rate limit middleware tests — paid-endpoint protection"""
 
-import pytest
-from fastapi.testclient import TestClient
-
 import main
+import pytest
 from database.db import init_db
+from fastapi.testclient import TestClient
 from rate_limit import get_analyze_rate_limit
 
 

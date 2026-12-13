@@ -1,7 +1,7 @@
 """routes for the incident reports - post job summaries (the aftermath)"""
 
-from fastapi import APIRouter, HTTPException
 from database.db import get_connection
+from fastapi import APIRouter, HTTPException
 from services.reporting import generate_incident_report
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])

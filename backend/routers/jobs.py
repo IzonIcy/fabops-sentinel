@@ -1,8 +1,8 @@
 """routes for jobs - starting/stopping and stuff (the main workflow)"""
 
+from database.db import get_connection
 from fastapi import APIRouter, HTTPException
 from models.schemas import JobCreate
-from database.db import get_connection
 
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 

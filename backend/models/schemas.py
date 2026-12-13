@@ -2,8 +2,8 @@
 # these make sure the data is the right shape (lowkey pydantic is goated fr fr)
 # ngl this took me way too long to understand
 
+
 from pydantic import BaseModel
-from typing import Optional
 
 
 class JobCreate(BaseModel):
@@ -11,8 +11,8 @@ class JobCreate(BaseModel):
 
     machine_id: int
     job_name: str
-    material: Optional[str] = None  # idk maybe they dont wanna specify lol
-    estimated_duration: Optional[int] = None  # in minutes (always wrong tbh)
+    material: str | None = None  # idk maybe they dont wanna specify lol
+    estimated_duration: int | None = None  # in minutes (always wrong tbh)
 
 
 # this is what the frontend sends when it wants us to check an image

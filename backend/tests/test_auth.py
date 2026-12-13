@@ -2,11 +2,10 @@
 
 import os
 
-import pytest
-from fastapi.testclient import TestClient
-
 import main
+import pytest
 from auth import get_api_token
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture()

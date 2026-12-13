@@ -1,8 +1,9 @@
 """seeds demo data so the reports arent empty for the hackathon (we need content lol)"""
 
-from datetime import datetime, timedelta
-from fastapi import APIRouter
+from datetime import datetime, timedelta, timezone
+
 from database.db import get_connection
+from fastapi import APIRouter
 from services.notifications import send_alert
 
 router = APIRouter(prefix="/api/seed", tags=["seed"])
@@ -52,7 +53,7 @@ def seed_demo(job_id: int):
         ),
     ]
 
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     frame_count = 0
     incident_count = 0
     for i, (s, c, o, cause, act, sev) in enumerate(data):
