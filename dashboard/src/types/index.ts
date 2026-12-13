@@ -40,7 +40,7 @@ export interface Incident {
   description: string
   root_cause: string | null
   recommended_action: string | null
-  severity: string
+  severity: SeverityLevel
 }
 
 // what the AI saw (spooky)
@@ -62,7 +62,7 @@ export interface JobReport {
   material: string | null
   job_status: string
   worst_status: string
-  severity: string
+  severity: SeverityLevel
   duration: string
   total_frames: number
   normal_frames: number

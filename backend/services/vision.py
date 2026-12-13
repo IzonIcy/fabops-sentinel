@@ -183,6 +183,19 @@ You are watching a CNC router or mill. Look at the cutting area and workpiece.
 }
 
 
+_SEVERITIES = ("high", "medium", "low")
+
+
+def normalize_severity(value, default="low"):
+    """Clamp the model's severity to the three the UI has styles for.
+
+    The model answers in prose and has returned "critical" before, which left
+    every severity-coloured element undefined on the dashboard.
+    """
+    text = str(value).strip().lower() if value is not None else ""
+    return text if text in _SEVERITIES else default
+
+
 async def analyze_image(machine_type, image_base64, api_key=None, config=None):
     """
     sends the image to the configured vision model and gets back what it thinks
@@ -303,7 +316,7 @@ Severity can be: low, medium, high
                 "observation": result.get("observation", ""),
                 "probable_cause": result.get("probable_cause"),
                 "recommended_action": result.get("recommended_action", ""),
-                "severity": result.get("severity", "low"),
+                "severity": normalize_severity(result.get("severity")),
             }
 
     except Exception as e:  # noqa: BLE001 - an unreachable model returns a result, not a crash

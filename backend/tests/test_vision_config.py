@@ -5,6 +5,7 @@ from services.vision import (
     DEFAULT_BASE_URL,
     DEFAULT_HOSTED_MODEL,
     DEFAULT_LOCAL_MODEL,
+    normalize_severity,
     resolve_vision_config,
 )
 
@@ -83,3 +84,20 @@ def test_malformed_base_url_is_refused(bad):
 def test_empty_model_is_refused():
     with pytest.raises(ValueError, match="OPENAI_MODEL"):
         resolve_vision_config({"OPENAI_MODEL": "   "})
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("high", "high"),
+        (" HIGH ", "high"),
+        ("medium", "medium"),
+        ("low", "low"),
+        ("critical", "low"),
+        ("", "low"),
+        (None, "low"),
+        (7, "low"),
+    ],
+)
+def test_normalize_severity_clamps_to_the_three_the_ui_styles(raw, expected):
+    assert normalize_severity(raw) == expected
