@@ -7,6 +7,90 @@ kinda like how datadog does postmortems i guess (but worse lol)
 from database.db import get_connection
 
 
+def _text(value):
+    """One line of report text, or a marker when the field is empty."""
+    if value is None:
+        return "Not recorded"
+    text = " ".join(str(value).split())
+    return text or "Not recorded"
+
+
+def _cell(value):
+    """A Markdown table cell. Pipes would split the row."""
+    return _text(value).replace("|", "\\|")
+
+
+def render_report_markdown(report):
+    """Render the report dict as the file the dashboard downloads.
+
+    This reads the same dict the API returns, so a new field only has to be
+    added to generate_incident_report to show up here.
+    """
+    lines = [
+        f"# FabOps report: {_text(report['job_name'])}",
+        "",
+        "| Field | Value |",
+        "| --- | --- |",
+        f"| Job | {_cell(report['job_name'])} |",
+        f"| Job ID | {_cell(report['job_id'])} |",
+        f"| Machine | {_cell(report['machine_name'])} ({_cell(report['machine_type'])}) |",
+        f"| Material | {_cell(report['material'])} |",
+        f"| Job status | {_cell(report['job_status'])} |",
+        f"| Worst status | {_cell(report['worst_status'])} |",
+        f"| Severity | {_cell(report['severity'])} |",
+        f"| Duration | {_cell(report['duration'])} |",
+        (
+            "| Frames analyzed | "
+            f"{_cell(report['total_frames'])} "
+            f"(normal {_cell(report['normal_frames'])}, "
+            f"warning {_cell(report['warning_frames'])}, "
+            f"stop {_cell(report['stop_frames'])}) |"
+        ),
+        "",
+        "## Incidents",
+        "",
+    ]
+
+    if report["incidents"]:
+        for incident in report["incidents"]:
+            lines.extend(
+                [
+                    f"### {_text(incident['title'])}",
+                    "",
+                    _text(incident["description"]),
+                    "",
+                    f"- Severity: {_text(incident['severity'])}",
+                    f"- Root cause: {_text(incident['root_cause'])}",
+                    f"- Recommended action: {_text(incident['recommended_action'])}",
+                    "",
+                ]
+            )
+    else:
+        lines.extend(["_No incidents were recorded for this job._", ""])
+
+    lines.extend(["## Observations", ""])
+    if report["observations"]:
+        for index, observation in enumerate(report["observations"], start=1):
+            lines.extend(
+                [
+                    (
+                        f"### {index}. {_text(observation['status']).upper()} at "
+                        f"{_text(observation['time'])} "
+                        f"(severity: {_text(observation['severity'])})"
+                    ),
+                    "",
+                    f"- Observation: {_text(observation['observation'])}",
+                    f"- Probable cause: {_text(observation['probable_cause'])}",
+                    f"- Recommended action: {_text(observation['recommended_action'])}",
+                    "",
+                ]
+            )
+    else:
+        lines.extend(["_No warning or stop frames were recorded for this job._", ""])
+
+    return "\n".join(lines)
+
+
 def generate_incident_report(job_id):
     """
     takes a job id and makes a report with all the AI observations
@@ -114,6 +198,7 @@ def generate_incident_report(job_id):
                 or "Unknown cause (probably user error lol)",
                 "recommended_action": last_bad["recommended_action"]
                 or "Go check the machine (like asap fr fr)",
+                "severity": last_bad["severity"],
             }
         )
 

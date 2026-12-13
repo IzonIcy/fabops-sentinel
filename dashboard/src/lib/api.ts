@@ -110,6 +110,21 @@ export function getReport(jobId: number, signal?: AbortSignal) {
   return get<JobReport>(`/reports/${jobId}`, signal)
 }
 
+// downloads the Markdown export the backend builds from the same report dict
+export async function downloadReportMarkdown(jobId: number): Promise<void> {
+  const res = await fetch(`${BASE}/reports/${jobId}/export`, { headers: authHeaders() })
+  if (!res.ok) throw new ApiError(res.status, await res.text())
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `fabops-report-${jobId}.md`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 /* ─── Seed ──────────────────────────────────────────────────────── */
 // creates fake data for testing (we love fake data)
 export function seedDemoData(jobId: number, signal?: AbortSignal) {

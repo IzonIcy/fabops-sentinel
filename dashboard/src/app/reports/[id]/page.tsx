@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { useParams } from "next/navigation"
@@ -13,13 +14,15 @@ import {
   Lightbulb,
   Sparkles,
   Clock,
+  Download,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { machineTypeLabel } from "@/lib/machine-types"
 import { useApi } from "@/hooks/use-api"
-import { getReport } from "@/lib/api"
+import { downloadReportMarkdown, getReport } from "@/lib/api"
 import type { JobReport } from "@/types"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatePanel } from "@/components/dashboard/state-panel"
@@ -52,11 +55,25 @@ function ReportSkeleton() {
 export default function ReportDetailPage() {
   const params = useParams()
   const id = Number(params.id)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState("")
 
   const { data: report, loading, error } = useApi<JobReport>(
     (signal) => getReport(id, signal),
     [id],
   )
+
+  async function handleExport() {
+    setExporting(true)
+    setExportError("")
+    try {
+      await downloadReportMarkdown(id)
+    } catch {
+      setExportError("Could not export this report.")
+    } finally {
+      setExporting(false)
+    }
+  }
 
   if (loading) {
     return <ReportSkeleton />
@@ -162,13 +179,29 @@ export default function ReportDetailPage() {
               {machineTypeLabel(report.machine_type)}
             </p>
           </div>
-          <Badge
-            variant={severityBadgeVariant[report.severity]}
-            className="px-4 py-1 text-sm font-medium capitalize"
-          >
-            {report.severity}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={exporting}
+              className="gap-1.5"
+            >
+              <Download className="size-3.5" />
+              {exporting ? "Exporting..." : "Export .md"}
+            </Button>
+            <Badge
+              variant={severityBadgeVariant[report.severity]}
+              className="px-4 py-1 text-sm font-medium capitalize"
+            >
+              {report.severity}
+            </Badge>
+          </div>
         </div>
+
+        {exportError && (
+          <p className="mt-3 text-xs text-[var(--color-destructive)]">{exportError}</p>
+        )}
 
         <div className="mt-4 flex items-center gap-3">
           <span className="flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">

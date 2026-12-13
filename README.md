@@ -180,6 +180,7 @@ backend/fabops.db               # SQLite database, created at runtime
 | `GET` | `/api/frames/analysis/{analysis_id}` | Poll an async analysis result |
 | `GET` | `/api/reports` | List reports |
 | `GET` | `/api/reports/{job_id}` | Get report for a job |
+| `GET` | `/api/reports/{job_id}/export` | Download the report as a Markdown file |
 | `POST` | `/api/sessions/start` | Start a monitoring session |
 | `POST` | `/api/sessions/{job_id}/stop` | Stop a monitoring session |
 | `POST` | `/api/seed/demo/{job_id}` | Fill a job with demo frames and incidents |
