@@ -17,6 +17,7 @@ import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
 import { getReports } from "@/lib/api"
 import { containerVariants, itemVariants, headerVariants } from "@/lib/motion"
+import { collectIncidents } from "@/lib/reports"
 import { severityBadgeVariant, severityBorderColor } from "@/lib/severity"
 
 type FilterKey = "all" | "high" | "medium" | "low"
@@ -48,25 +49,19 @@ export default function IncidentsPage() {
   const { data: reports, loading } = useApi(getReports)
 
   // flatten all incidents from all reports into one big array lol
-  const incidents = useMemo(() => {
+  const incidents = useMemo<IncidentWithReport[]>(() => {
     if (!reports) return []
-    const all: IncidentWithReport[] = []
-    for (const report of reports) {
-      for (const inc of report.incidents) {
-        all.push({
-          title: inc.title,
-          description: inc.description,
-          severity: inc.severity,
-          rootCause: inc.root_cause,
-          recommendedAction: inc.recommended_action,
-          jobId: report.job_id,
-          jobName: report.job_name,
-          machineName: report.machine_name,
-          duration: report.duration,
-        })
-      }
-    }
-    return all
+    return collectIncidents(reports).map(({ report, incident: inc }) => ({
+      title: inc.title,
+      description: inc.description,
+      severity: inc.severity,
+      rootCause: inc.root_cause,
+      recommendedAction: inc.recommended_action,
+      jobId: report.job_id,
+      jobName: report.job_name,
+      machineName: report.machine_name,
+      duration: report.duration,
+    }))
   }, [reports])
 
   const filtered = useMemo(

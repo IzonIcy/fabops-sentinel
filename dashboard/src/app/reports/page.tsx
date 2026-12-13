@@ -18,7 +18,7 @@ import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
 import * as api from "@/lib/api"
 import { containerVariants, itemVariants, headerVariants } from "@/lib/motion"
-import { severityBadgeVariant, severityBorderColor } from "@/lib/severity"
+import { severityBadgeVariant, severityBorderColor, severityTextColor } from "@/lib/severity"
 
 function SkeletonCard() {
   return (
@@ -263,25 +263,11 @@ export default function ReportsPage() {
                 <div className="flex items-center gap-2">
                   <span
                     className="size-2 rounded-full"
-                    style={{
-                      background:
-                        report.severity === "high"
-                          ? "var(--color-destructive)"
-                          : report.severity === "medium"
-                            ? "var(--color-warning)"
-                            : "var(--color-success)",
-                    }}
+                    style={{ background: severityTextColor[report.severity] }}
                   />
                   <span
                     className="text-xs font-medium capitalize"
-                    style={{
-                      color:
-                        report.severity === "high"
-                          ? "var(--color-destructive)"
-                          : report.severity === "medium"
-                            ? "var(--color-warning)"
-                            : "var(--color-success)",
-                    }}
+                    style={{ color: severityTextColor[report.severity] }}
                   >
                     {report.severity}
                   </span>

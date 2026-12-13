@@ -14,6 +14,7 @@ import { useApi } from "@/hooks/use-api"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { containerVariants, itemVariants } from "@/lib/motion"
+import { collectIncidents } from "@/lib/reports"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { MachineCard } from "@/components/dashboard/machine-card"
 import { ActivityFeed } from "@/components/dashboard/activity-feed"
@@ -153,15 +154,13 @@ export default function DashboardPage() {
 
   const activityIncidents = useMemo(() => {
     if (!reports) return []
-    return reports.flatMap((report) =>
-      report.incidents.map((inc, i) => ({
-        id: `inc-${report.job_id}-${i}`,
-        time: report.job_name,
-        title: inc.title,
-        severity: inc.severity as "high" | "medium" | "low",
-        status: inc.description ?? "",
-      })),
-    )
+    return collectIncidents(reports).map(({ report, incident: inc, index }) => ({
+      id: `inc-${report.job_id}-${index}`,
+      time: report.job_name,
+      title: inc.title,
+      severity: inc.severity as "high" | "medium" | "low",
+      status: inc.description ?? "",
+    }))
   }, [reports])
 
   const aiInsights = useMemo(() => {

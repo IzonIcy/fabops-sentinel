@@ -23,22 +23,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StatePanel } from "@/components/dashboard/state-panel"
 import { detailContainerVariants, detailItemVariants } from "@/lib/motion"
-import { severityBadgeVariant, severityBorderColor } from "@/lib/severity"
-
-const statusDotColor: Record<string, string> = {
-  normal: "var(--color-success)",
-  warning: "var(--color-warning)",
-  stop: "var(--color-destructive)",
-  info: "var(--color-info)",
-}
-
-// what each status means lol
-const statusLabel: Record<string, string> = {
-  normal: "Normal",
-  warning: "Warning",
-  stop: "Stop",
-  info: "Info",
-}
+import { severityBadgeVariant, severityBorderColor, severityTextColor, statusStyles } from "@/lib/severity"
 
 function ReportSkeleton() {
   return (
@@ -134,11 +119,7 @@ export default function ReportDetailPage() {
       label: "Severity",
       value: report.severity.charAt(0).toUpperCase() + report.severity.slice(1),
       icon: AlertTriangle,
-      color: report.severity === "high"
-        ? "var(--color-destructive)"
-        : report.severity === "medium"
-          ? "var(--color-warning)"
-          : "var(--color-success)",
+      color: severityTextColor[report.severity],
     },
     {
       label: "Duration",
@@ -330,7 +311,7 @@ export default function ReportDetailPage() {
               </p>
             ) : (
               report.observations.map((obs) => {
-                const dot = statusDotColor[obs.status] ?? "var(--color-muted-foreground)"
+                const dot = statusStyles[obs.status]?.dot ?? "var(--color-muted-foreground)"
                 return (
                   <div
                     key={`${obs.time}-${obs.observation}`}
@@ -358,7 +339,7 @@ export default function ReportDetailPage() {
                         obs.status === "info" && "bg-[var(--color-info)]/10 text-[var(--color-info)]"
                       )}
                     >
-                      {statusLabel[obs.status] ?? obs.status}
+                      {statusStyles[obs.status]?.label ?? obs.status}
                     </span>
                   </div>
                 )

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import Image from "next/image"
+import { statusStyles } from "@/lib/severity"
 
 interface AiInsight {
   status: string
@@ -15,17 +16,10 @@ interface AiInsightCardProps {
   index?: number
 }
 
-const statusConfig: Record<string, { dotColor: string; bgColor: string; label: string }> = {
-  normal: { dotColor: "var(--color-success)", bgColor: "var(--color-success-muted)", label: "Normal" },
-  warning: { dotColor: "var(--color-warning)", bgColor: "var(--color-warning-muted)", label: "Warning" },
-  stop: { dotColor: "var(--color-destructive)", bgColor: "var(--color-destructive-muted)", label: "Stop" },
-  info: { dotColor: "var(--color-info)", bgColor: "var(--color-info-muted)", label: "Info" },
-}
-
 // this is what chatgpt thinks about ur print lmaooo
 // confidence is how sure the AI is (spoiler: its never 100% lol)
 export function AiInsightCard({ insight, index = 0 }: AiInsightCardProps) {
-  const config = statusConfig[insight.status] ?? statusConfig.info
+  const config = statusStyles[insight.status] ?? statusStyles.info
   const confidencePercent = insight.confidence ? Math.round(insight.confidence * 100) : null
 
   return (
@@ -49,13 +43,13 @@ export function AiInsightCard({ insight, index = 0 }: AiInsightCardProps) {
                <span
                   className="size-2 shrink-0 rounded-full"
                   style={{
-                    background: config.dotColor,
-                    boxShadow: `0 0 8px ${config.dotColor}`,
+                    background: config.dot,
+                    boxShadow: `0 0 8px ${config.dot}`,
                   }}
                />
                <span
                 className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                style={{ background: config.bgColor, color: config.dotColor }}
+                style={{ background: config.bg, color: config.dot }}
                >
                 {config.label}
                </span>
