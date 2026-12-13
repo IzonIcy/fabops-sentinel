@@ -77,7 +77,7 @@ export default function MachineDetailPage() {
   } = useApi<Machine>((signal) => api.getMachine(id, signal), [id])
 
   const { data: jobs, loading: jobsLoading, refetch: refetchJobs } = useApi<Job[]>(
-    (signal) => api.getJobs(undefined, signal),
+    (signal) => api.getJobs(signal),
     [],
   )
 

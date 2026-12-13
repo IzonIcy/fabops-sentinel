@@ -13,12 +13,11 @@ interface AiInsight {
 
 interface AiInsightCardProps {
   insight: AiInsight
-  index?: number
 }
 
 // this is what chatgpt thinks about ur print lmaooo
 // confidence is how sure the AI is (spoiler: its never 100% lol)
-export function AiInsightCard({ insight, index = 0 }: AiInsightCardProps) {
+export function AiInsightCard({ insight }: AiInsightCardProps) {
   const config = statusStyles[insight.status] ?? statusStyles.info
   const confidencePercent = insight.confidence ? Math.round(insight.confidence * 100) : null
 
@@ -26,7 +25,7 @@ export function AiInsightCard({ insight, index = 0 }: AiInsightCardProps) {
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 300, damping: 24, delay: index * 0.05 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
     >
       <div className="glass-card relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:border-[var(--color-primary)]/40 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.15)] group">
         

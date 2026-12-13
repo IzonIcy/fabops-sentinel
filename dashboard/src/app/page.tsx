@@ -30,7 +30,7 @@ export default function DashboardPage() {
     5_000,
   )
   const { data: jobs, loading: jobsLoading, refetch: refetchJobs } = useApi(
-    (signal) => api.getJobs(undefined, signal),
+    (signal) => api.getJobs(signal),
     [],
     5_000,
   )
