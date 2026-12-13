@@ -40,6 +40,10 @@ export function StatePanel({
   className,
 }: StatePanelProps) {
   const large = size === "lg"
+  const heading =
+    large || surface === "page"
+      ? "text-xl"
+      : "mt-5 text-lg font-medium"
 
   return (
     <div
@@ -58,12 +62,7 @@ export function StatePanel({
       >
         <Icon className={large ? "size-10" : "size-8"} />
       </div>
-      <h2
-        className={cn(
-          "font-semibold text-[var(--color-foreground)]",
-          large ? "text-xl" : "mt-5 text-lg font-medium",
-        )}
-      >
+      <h2 className={cn("font-semibold text-[var(--color-foreground)]", heading)}>
         {title}
       </h2>
       {children}
