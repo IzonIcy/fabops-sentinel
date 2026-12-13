@@ -1,7 +1,6 @@
 """tests for the alert cooldown + async analysis pipeline"""
 
 import pytest
-
 from services import notifications
 
 

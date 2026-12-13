@@ -1,8 +1,8 @@
 """routes for machines - cameras, printers, lasers, cncs (the hardware stuff)"""
 
+from database.db import get_connection
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from database.db import get_connection
 
 router = APIRouter(prefix="/api/machines", tags=["machines"])
 

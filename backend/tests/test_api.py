@@ -5,8 +5,8 @@ now with cameras instead of seed machines!
 todo: add more tests when we have time (we wont lol)
 """
 
-from fastapi.testclient import TestClient
 from database.db import DB_PATH, init_db
+from fastapi.testclient import TestClient
 
 # this needs to be before importing main so the db is fresh (ngl this was a pain to figure out)
 if DB_PATH.exists():

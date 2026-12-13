@@ -1,7 +1,7 @@
 """super simple monitoring sessions - just start and stop (ez pz)"""
 
-from fastapi import APIRouter, Query
 from database.db import get_connection
+from fastapi import APIRouter, Query
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 

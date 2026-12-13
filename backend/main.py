@@ -8,16 +8,17 @@ to run: uvicorn main:app --reload
 or like: python -m uvicorn main:app --reload (idk either works lol)
 """
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-import os
+
 import uvicorn
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from auth import BearerTokenMiddleware, get_api_token
 from database.db import init_db
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from rate_limit import PaidEndpointRateLimitMiddleware
-from routers import machines, jobs, frames, reports, sessions, seed
+from routers import frames, jobs, machines, reports, seed, sessions
 
 print("FabOps Sentinel booting up...")
 
@@ -90,7 +91,7 @@ def debug_env():
     if os.getenv("FABOPS_DEBUG", "").strip().lower() not in {"1", "true", "yes"}:
         return {"error": "debug endpoint disabled; set FABOPS_DEBUG=1 to enable"}
 
-    import services.vision as vision
+    from services import vision
 
     key_status = "set" if vision.API_KEY else "not set"
     env_key_status = "set" if os.environ.get("OPENAI_API_KEY") else "not set"
