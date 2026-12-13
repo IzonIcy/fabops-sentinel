@@ -7,7 +7,6 @@ import {
   Grid3X3,
   List,
   FileText,
-  Monitor,
   Clock,
   Scan,
 } from "lucide-react"
@@ -15,31 +14,11 @@ import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
 import * as api from "@/lib/api"
-import type { JobReport } from "@/types"
-
-const severityBorderColor: Record<string, string> = {
-  high: "border-l-[var(--color-destructive)]",
-  medium: "border-l-[var(--color-warning)]",
-  low: "border-l-[var(--color-success)]",
-}
-
-const severityBadgeVariant: Record<string, "danger" | "warning" | "info"> = {
-  high: "danger",
-  medium: "warning",
-  low: "info",
-}
-
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
-}
+import { containerVariants, itemVariants, headerVariants } from "@/lib/motion"
+import { severityBadgeVariant, severityBorderColor, severityTextColor } from "@/lib/severity"
 
 function SkeletonCard() {
   return (
@@ -83,7 +62,7 @@ export default function ReportsPage() {
       className="space-y-6"
     >
       <motion.div
-        variants={{ hidden: { opacity: 0, y: -8 }, show: { opacity: 1, y: 0 } }}
+        variants={headerVariants}
         className="flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
@@ -138,7 +117,7 @@ export default function ReportsPage() {
         >
           {view === "grid"
             ? ["s1","s2","s3","s4","s5","s6"].map((id) => (
-                <motion.div key={id} variants={cardVariants}>
+                <motion.div key={id} variants={itemVariants}>
                   <SkeletonCard />
                 </motion.div>
               ))
@@ -154,7 +133,7 @@ export default function ReportsPage() {
                 {["r1","r2","r3","r4","r5"].map((id) => (
                   <motion.div
                     key={id}
-                    variants={cardVariants}
+                    variants={itemVariants}
                     className={cn(
                       "border-b border-[var(--color-card-border)] last:border-b-0"
                     )}
@@ -168,19 +147,12 @@ export default function ReportsPage() {
       )}
 
       {!loading && !error && reports && reports.length === 0 && (
-        <motion.div
-          variants={cardVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-16 shadow-sm"
-        >
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[var(--color-muted)]">
-            <FileText className="size-8 text-[var(--color-muted-foreground)]/40" />
-          </div>
-          <h3 className="mt-5 text-lg font-medium text-[var(--color-foreground)]">
-            No reports yet
-          </h3>
-          <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
-            Complete a monitoring session to generate your first report.
-          </p>
+        <motion.div variants={itemVariants}>
+          <StatePanel icon={FileText} surface="card" title="No reports yet">
+            <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
+              Complete a monitoring session to generate your first report.
+            </p>
+          </StatePanel>
         </motion.div>
       )}
 
@@ -190,7 +162,7 @@ export default function ReportsPage() {
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
         >
           {reports.map((report) => (
-            <motion.div key={report.job_id} variants={cardVariants}>
+            <motion.div key={report.job_id} variants={itemVariants}>
               <Link href={`/reports/${report.job_id}`} className="block">
                 <div
                   className={cn(
@@ -271,7 +243,7 @@ export default function ReportsPage() {
             <span>Status</span>
           </div>
           {reports.map((report) => (
-            <motion.div key={report.job_id} variants={cardVariants}>
+            <motion.div key={report.job_id} variants={itemVariants}>
               <Link
                 href={`/reports/${report.job_id}`}
                 className="grid grid-cols-6 gap-4 border-b border-[var(--color-card-border)] px-6 py-4 text-sm transition-colors hover:bg-[var(--color-card-hover)] last:border-b-0"
@@ -291,25 +263,11 @@ export default function ReportsPage() {
                 <div className="flex items-center gap-2">
                   <span
                     className="size-2 rounded-full"
-                    style={{
-                      background:
-                        report.severity === "high"
-                          ? "var(--color-destructive)"
-                          : report.severity === "medium"
-                            ? "var(--color-warning)"
-                            : "var(--color-success)",
-                    }}
+                    style={{ background: severityTextColor[report.severity] }}
                   />
                   <span
                     className="text-xs font-medium capitalize"
-                    style={{
-                      color:
-                        report.severity === "high"
-                          ? "var(--color-destructive)"
-                          : report.severity === "medium"
-                            ? "var(--color-warning)"
-                            : "var(--color-success)",
-                    }}
+                    style={{ color: severityTextColor[report.severity] }}
                   >
                     {report.severity}
                   </span>
@@ -326,22 +284,22 @@ export default function ReportsPage() {
       )}
 
       {!loading && error && (
-        <motion.div
-          variants={cardVariants}
-          className="flex flex-col items-center justify-center rounded-2xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-16 shadow-sm"
-        >
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[var(--color-destructive-muted)]">
-            <FileText className="size-8 text-[var(--color-destructive)]" />
-          </div>
-          <h3 className="mt-5 text-lg font-medium text-[var(--color-foreground)]">
-            oof failed to load reports
-          </h3>
-          <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
-            {error.message || "An unexpected error occurred. (its not my fault i swear)"}
-          </p>
-          <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
-            Try Again lol
-          </Button>
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={FileText}
+            tone="danger"
+            surface="card"
+            title="oof failed to load reports"
+            action={
+              <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+                Try Again lol
+              </Button>
+            }
+          >
+            <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
+              {error.message || "An unexpected error occurred. (its not my fault i swear)"}
+            </p>
+          </StatePanel>
         </motion.div>
       )}
     </motion.div>

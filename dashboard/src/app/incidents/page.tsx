@@ -13,10 +13,14 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatePanel } from "@/components/dashboard/state-panel"
 import { useApi } from "@/hooks/use-api"
 import { getReports } from "@/lib/api"
-import type { JobReport } from "@/types"
+import { containerVariants, itemVariants, headerVariants } from "@/lib/motion"
+import { collectIncidents } from "@/lib/reports"
+import { severityBadgeVariant, severityBorderColor } from "@/lib/severity"
 
 type FilterKey = "all" | "high" | "medium" | "low"
 
@@ -41,58 +45,25 @@ const filters: { key: FilterKey; label: string }[] = [
   { key: "low", label: "Info" },
 ]
 
-const severityBadgeVariant: Record<string, "danger" | "warning" | "info"> = {
-  high: "danger",
-  medium: "warning",
-  low: "info",
-}
-
-const borderColorMap: Record<string, string> = {
-  high: "border-l-[var(--color-destructive)]",
-  medium: "border-l-[var(--color-warning)]",
-  low: "border-l-[var(--color-success)]",
-}
-
-// animations (copy pasta from everywhere else lol)
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-}
-
 // the incidents page (where we see all the bad stuff that happened)
 export default function IncidentsPage() {
   const [filter, setFilter] = useState<FilterKey>("all")
-  const { data: reports, loading } = useApi(getReports)
+  const { data: reports, loading, error } = useApi(getReports)
 
   // flatten all incidents from all reports into one big array lol
-  const incidents = useMemo(() => {
+  const incidents = useMemo<IncidentWithReport[]>(() => {
     if (!reports) return []
-    const all: IncidentWithReport[] = []
-    for (const report of reports) {
-      for (const inc of report.incidents) {
-        all.push({
-          title: inc.title,
-          description: inc.description,
-          severity: inc.severity,
-          rootCause: inc.root_cause,
-          recommendedAction: inc.recommended_action,
-          jobId: report.job_id,
-          jobName: report.job_name,
-          machineName: report.machine_name,
-          duration: report.duration,
-        })
-      }
-    }
-    return all
+    return collectIncidents(reports).map(({ report, incident: inc }) => ({
+      title: inc.title,
+      description: inc.description,
+      severity: inc.severity,
+      rootCause: inc.root_cause,
+      recommendedAction: inc.recommended_action,
+      jobId: report.job_id,
+      jobName: report.job_name,
+      machineName: report.machine_name,
+      duration: report.duration,
+    }))
   }, [reports])
 
   const filtered = useMemo(
@@ -108,7 +79,7 @@ export default function IncidentsPage() {
       className="space-y-6"
     >
       <motion.div
-        variants={{ hidden: { opacity: 0, y: -8 }, show: { opacity: 1, y: 0 } }}
+        variants={headerVariants}
         className="flex items-center justify-between"
       >
         <div className="flex items-center gap-3">
@@ -121,7 +92,7 @@ export default function IncidentsPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={cardVariants} className="flex items-center gap-2">
+      <motion.div variants={itemVariants} className="flex items-center gap-2">
         {filters.map((f) => (
           <button
             key={f.key}
@@ -142,7 +113,7 @@ export default function IncidentsPage() {
       {loading ? (
         <div className="space-y-4">
           {["sk1", "sk2", "sk3", "sk4"].map((id) => (
-            <motion.div key={id} variants={cardVariants}>
+            <motion.div key={id} variants={itemVariants}>
               <div className="glass-card rounded-2xl p-5 border-l-4 border-l-[var(--color-card-border)]">
                 <div className="flex items-start justify-between">
                   <div className="flex-1 space-y-3">
@@ -160,33 +131,47 @@ export default function IncidentsPage() {
             </motion.div>
           ))}
         </div>
+      ) : error ? (
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={AlertTriangle}
+            tone="danger"
+            title="oof failed to load incidents"
+            action={
+              <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>
+                Try Again lol
+              </Button>
+            }
+          >
+            <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
+              {error.message || "The incident list is unknown, not clear."}
+            </p>
+          </StatePanel>
+        </motion.div>
       ) : filtered.length === 0 ? (
-        <motion.div
-          variants={cardVariants}
-          className="glass-card flex flex-col items-center justify-center rounded-2xl p-16"
-        >
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[var(--color-muted)]">
-            <ShieldCheck className="size-8 text-[var(--color-success)]" />
-          </div>
-          <h3 className="mt-5 text-lg font-medium text-[var(--color-foreground)]">
-            All clear &mdash; no incidents detected lol lucky u
-          </h3>
-          <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
-            everything is fine. for now.
-          </p>
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={ShieldCheck}
+            tone="success"
+            title="All clear — no incidents detected lol lucky u"
+          >
+            <p className="mt-1.5 text-sm text-[var(--color-muted-foreground)]">
+              everything is fine. for now.
+            </p>
+          </StatePanel>
         </motion.div>
       ) : (
         <motion.div variants={containerVariants} className="space-y-4">
           {filtered.map((incident) => (
             <motion.div
               key={`${incident.jobId}-${incident.title}`}
-              variants={cardVariants}
+              variants={itemVariants}
             >
               <Link href={`/reports/${incident.jobId}`} className="block">
                 <div
                   className={cn(
                     "glass-card rounded-2xl p-5 border-l-4 transition-all duration-200",
-                    borderColorMap[incident.severity] ?? "border-l-[var(--color-card-border)]",
+                    severityBorderColor[incident.severity] ?? "border-l-[var(--color-card-border)]",
                   )}
                 >
                   <div className="flex items-start justify-between gap-4">

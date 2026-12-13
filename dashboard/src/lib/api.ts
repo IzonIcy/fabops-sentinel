@@ -73,10 +73,9 @@ export function updateMachineStatus(id: number, status: string, signal?: AbortSi
 }
 
 /* ─── Jobs ─────────────────────────────────────────────────────── */
-// fetches all jobs (or filtered by status)
-export function getJobs(status?: string, signal?: AbortSignal) {
-  const qs = status ? `?status=${encodeURIComponent(status)}` : ''
-  return get<Job[]>(`/jobs${qs}`, signal)
+// fetches all jobs
+export function getJobs(signal?: AbortSignal) {
+  return get<Job[]>('/jobs', signal)
 }
 
 // creates a new monitoring session lol

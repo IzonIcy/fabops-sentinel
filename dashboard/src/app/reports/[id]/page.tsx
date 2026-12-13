@@ -21,48 +21,14 @@ import type { JobReport } from "@/types"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-
-const severityBorderColor: Record<string, string> = {
-  high: "border-l-[var(--color-destructive)]",
-  medium: "border-l-[var(--color-warning)]",
-  low: "border-l-[var(--color-success)]",
-}
-
-const severityBadgeVariant: Record<string, "danger" | "warning" | "info" | "success"> = {
-  high: "danger",
-  medium: "warning",
-  low: "info",
-}
-
-const statusDotColor: Record<string, string> = {
-  normal: "var(--color-success)",
-  warning: "var(--color-warning)",
-  stop: "var(--color-destructive)",
-  info: "var(--color-info)",
-}
-
-// what each status means lol
-const statusLabel: Record<string, string> = {
-  normal: "Normal",
-  warning: "Warning",
-  stop: "Stop",
-  info: "Info",
-}
-
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
-}
+import { StatePanel } from "@/components/dashboard/state-panel"
+import { detailContainerVariants, detailItemVariants } from "@/lib/motion"
+import { severityBadgeVariant, severityBorderColor, severityTextColor, statusStyles } from "@/lib/severity"
 
 function ReportSkeleton() {
   return (
     <motion.div
-      variants={containerVariants}
+      variants={detailContainerVariants}
       initial="hidden"
       animate="show"
       className="space-y-6"
@@ -98,25 +64,28 @@ export default function ReportDetailPage() {
   if (error || !report) {
     return (
       <motion.div
-        variants={containerVariants}
+        variants={detailContainerVariants}
         initial="hidden"
         animate="show"
-        className="flex min-h-[60vh] flex-col items-center justify-center gap-4"
       >
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-[var(--color-muted)]">
-          <Ban className="size-8 text-[var(--color-muted-foreground)]/40" />
-        </div>
-        <h2 className="text-xl font-semibold text-[var(--color-foreground)]">Report not found</h2>
-        <p className="text-sm text-[var(--color-muted-foreground)]">
-          No report with ID {id} exists.
-        </p>
-        <Link
-          href="/reports"
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-border px-4 text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 h-10"
+        <StatePanel
+          icon={Ban}
+          surface="page"
+          title="Report not found"
+          action={
+            <Link
+              href="/reports"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-border px-4 text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 h-10"
+            >
+              <ArrowLeft className="size-4" />
+              Back to Reports
+            </Link>
+          }
         >
-          <ArrowLeft className="size-4" />
-          Back to Reports
-        </Link>
+          <p className="text-sm text-[var(--color-muted-foreground)]">
+            No report with ID {id} exists.
+          </p>
+        </StatePanel>
       </motion.div>
     )
   }
@@ -150,11 +119,7 @@ export default function ReportDetailPage() {
       label: "Severity",
       value: report.severity.charAt(0).toUpperCase() + report.severity.slice(1),
       icon: AlertTriangle,
-      color: report.severity === "high"
-        ? "var(--color-destructive)"
-        : report.severity === "medium"
-          ? "var(--color-warning)"
-          : "var(--color-success)",
+      color: severityTextColor[report.severity],
     },
     {
       label: "Duration",
@@ -166,12 +131,12 @@ export default function ReportDetailPage() {
 
   return (
     <motion.div
-      variants={containerVariants}
+      variants={detailContainerVariants}
       initial="hidden"
       animate="show"
       className="space-y-6"
     >
-      <motion.div variants={itemVariants}>
+      <motion.div variants={detailItemVariants}>
         <Link
           href="/reports"
           className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -182,7 +147,7 @@ export default function ReportDetailPage() {
       </motion.div>
 
       <motion.div
-        variants={itemVariants}
+        variants={detailItemVariants}
         className="glass-card rounded-2xl p-6"
       >
         <div className="flex items-start justify-between">
@@ -220,12 +185,12 @@ export default function ReportDetailPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={itemVariants}>
+      <motion.div variants={detailItemVariants}>
         <div className="grid grid-cols-3 gap-4 md:grid-cols-6">
           {statItems.map((stat, i) => (
             <motion.div
               key={stat.label}
-              variants={itemVariants}
+              variants={detailItemVariants}
               transition={{ delay: i * 0.03 }}
             >
               <div className="glass-card rounded-2xl p-4 transition-all duration-200 hover:border-[var(--color-primary)]/30">
@@ -251,7 +216,7 @@ export default function ReportDetailPage() {
       </motion.div>
 
       {report.incidents.length > 0 && (
-        <motion.div variants={itemVariants}>
+        <motion.div variants={detailItemVariants}>
           <div className="glass-card rounded-2xl p-5">
             <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-foreground)]">
               <AlertTriangle className="size-4 text-[var(--color-warning)]" />
@@ -309,7 +274,7 @@ export default function ReportDetailPage() {
       )}
 
       {report.incidents.length === 0 && (
-        <motion.div variants={itemVariants}>
+        <motion.div variants={detailItemVariants}>
           <div className="glass-card rounded-2xl p-5">
             <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-foreground)]">
               <AlertTriangle className="size-4 text-[var(--color-muted-foreground)]" />
@@ -329,7 +294,7 @@ export default function ReportDetailPage() {
         </motion.div>
       )}
 
-      <motion.div variants={itemVariants}>
+      <motion.div variants={detailItemVariants}>
         <div className="glass-card rounded-2xl p-5">
           <h3 className="flex items-center gap-2 text-sm font-medium text-[var(--color-foreground)]">
             <Scan className="size-4 text-[var(--color-accent)]" />
@@ -345,8 +310,8 @@ export default function ReportDetailPage() {
                 No observations recorded for this job.
               </p>
             ) : (
-              report.observations.map((obs, i) => {
-                const dot = statusDotColor[obs.status] ?? "var(--color-muted-foreground)"
+              report.observations.map((obs) => {
+                const dot = statusStyles[obs.status]?.dot ?? "var(--color-muted-foreground)"
                 return (
                   <div
                     key={`${obs.time}-${obs.observation}`}
@@ -374,7 +339,7 @@ export default function ReportDetailPage() {
                         obs.status === "info" && "bg-[var(--color-info)]/10 text-[var(--color-info)]"
                       )}
                     >
-                      {statusLabel[obs.status] ?? obs.status}
+                      {statusStyles[obs.status]?.label ?? obs.status}
                     </span>
                   </div>
                 )

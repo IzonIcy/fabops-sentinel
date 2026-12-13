@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion"
 import { AlertTriangle, Clock } from "lucide-react"
-import Link from "next/link"
 import { cn } from "@/lib/utils"
 import type { ActivityItem } from "@/types"
 

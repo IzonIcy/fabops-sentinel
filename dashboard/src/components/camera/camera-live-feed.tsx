@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useCallback } from "react"
-import { AlertTriangle, Camera, CameraOff, Play, Square, RefreshCw, Loader2, Scan } from "lucide-react"
+import { AlertTriangle, CameraOff, Play, Square, Loader2, Scan } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { analyzeFrame } from "@/lib/api"
 

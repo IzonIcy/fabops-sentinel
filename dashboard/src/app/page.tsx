@@ -10,38 +10,15 @@ import {
   Zap,
 } from "lucide-react"
 import * as api from "@/lib/api"
-import type { Machine, Job, JobReport } from "@/types"
 import { useApi } from "@/hooks/use-api"
-import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { containerVariants, itemVariants } from "@/lib/motion"
+import { collectIncidents } from "@/lib/reports"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { MachineCard } from "@/components/dashboard/machine-card"
 import { ActivityFeed } from "@/components/dashboard/activity-feed"
 import { AiInsightCard } from "@/components/dashboard/ai-insight-card"
-
-// animation stuff idk what im doing lol
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-}
-
-// each card flys in like 👀
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
-}
-
-// loading skeleton thingy (looks cool ig)
-function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "animate-pulse rounded-2xl bg-[var(--color-muted)]",
-        className
-      )}
-    />
-  )
-}
 
 export default function DashboardPage() {
   const [clearing, setClearing] = useState(false)
@@ -53,7 +30,7 @@ export default function DashboardPage() {
     5_000,
   )
   const { data: jobs, loading: jobsLoading, refetch: refetchJobs } = useApi(
-    (signal) => api.getJobs(undefined, signal),
+    (signal) => api.getJobs(signal),
     [],
     5_000,
   )
@@ -177,15 +154,13 @@ export default function DashboardPage() {
 
   const activityIncidents = useMemo(() => {
     if (!reports) return []
-    return reports.flatMap((report) =>
-      report.incidents.map((inc, i) => ({
-        id: `inc-${report.job_id}-${i}`,
-        time: report.job_name,
-        title: inc.title,
-        severity: inc.severity as "high" | "medium" | "low",
-        status: inc.description ?? "",
-      })),
-    )
+    return collectIncidents(reports).map(({ report, incident: inc, index }) => ({
+      id: `inc-${report.job_id}-${index}`,
+      time: report.job_name,
+      title: inc.title,
+      severity: inc.severity as "high" | "medium" | "low",
+      status: inc.description ?? "",
+    }))
   }, [reports])
 
   const aiInsights = useMemo(() => {
@@ -209,22 +184,22 @@ export default function DashboardPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-5 w-32" />
+          <Skeleton className="rounded-2xl h-8 w-48" />
+          <Skeleton className="rounded-2xl h-5 w-32" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
+          <Skeleton className="rounded-2xl h-32" />
+          <Skeleton className="rounded-2xl h-32" />
+          <Skeleton className="rounded-2xl h-32" />
+          <Skeleton className="rounded-2xl h-32" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Skeleton className="h-72 lg:col-span-2" />
-          <Skeleton className="h-72" />
+          <Skeleton className="rounded-2xl h-72 lg:col-span-2" />
+          <Skeleton className="rounded-2xl h-72" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-          <Skeleton className="h-96 lg:col-span-3" />
-          <Skeleton className="h-96 lg:col-span-2" />
+          <Skeleton className="rounded-2xl h-96 lg:col-span-3" />
+          <Skeleton className="rounded-2xl h-96 lg:col-span-2" />
         </div>
       </div>
     )

@@ -33,8 +33,3 @@ def init_db():
     conn.commit()
     conn.close()
     print("Database initialized! (we so back)")
-
-
-def seed_data():
-    """adds some default data if the dashboard is empty (currently no-op so like it does nothing lmao)"""
-    pass

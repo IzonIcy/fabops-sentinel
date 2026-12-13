@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bell, AlertTriangle, Info, AlertCircle, X } from "lucide-react"
+import { Bell, AlertTriangle, Info, AlertCircle } from "lucide-react"
 import * as api from "@/lib/api"
-import type { JobReport } from "@/types"
+import { collectIncidents } from "@/lib/reports"
 
 const severityStyles: Record<string, { icon: typeof AlertTriangle; color: string; bg: string }> = {
   high: { icon: AlertTriangle, color: "var(--color-destructive)", bg: "rgba(239,68,68,0.08)" },
@@ -46,19 +46,16 @@ export function NotificationDropdown() {
     setLoading(true)
     try {
       const reports = await api.getReports()
-      const items: NotificationItem[] = []
-      for (const report of reports) {
-        for (const inc of report.incidents) {
-          items.push({
-            id: `inc-${report.job_id}-${inc.title}`,
-            title: inc.title,
-            description: inc.description ?? inc.root_cause ?? "",
-            severity: inc.severity as "high" | "medium" | "low",
-            jobId: report.job_id,
-            time: report.duration,
-          })
-        }
-      }
+      const items: NotificationItem[] = collectIncidents(reports).map(
+        ({ report, incident: inc }) => ({
+          id: `inc-${report.job_id}-${inc.title}`,
+          title: inc.title,
+          description: inc.description ?? inc.root_cause ?? "",
+          severity: inc.severity as "high" | "medium" | "low",
+          jobId: report.job_id,
+          time: report.duration,
+        }),
+      )
       items.sort((a, b) => (a.severity === "high" ? -1 : b.severity === "high" ? 1 : 0))
       setNotifications(items.slice(0, 20))
       setUnreadCount(items.filter((i) => i.severity === "high" || i.severity === "medium").length)
@@ -77,8 +74,6 @@ export function NotificationDropdown() {
       fetchNotifications()
     }
   }
-
-  const icon = severityStyles["high"]?.icon ?? AlertTriangle
 
   return (
     <div ref={ref} className="relative">

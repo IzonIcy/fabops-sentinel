@@ -12,6 +12,8 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { StatePanel } from "@/components/dashboard/state-panel"
+import { containerVariants, itemVariants } from "@/lib/motion"
 import * as api from "@/lib/api"
 
 interface DetectedCam {
@@ -20,20 +22,6 @@ interface DetectedCam {
 }
 
 type PageState = "loading" | "permission" | "list" | "denied" | "error" | "none"
-
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring" as const, stiffness: 300, damping: 24 },
-  },
-}
 
 export default function MachinesPage() {
   const router = useRouter()
@@ -181,103 +169,114 @@ export default function MachinesPage() {
 
       {/* permission request */}
       {state === "permission" && (
-        <motion.div
-          variants={itemVariants}
-          className="glass-card flex flex-col items-center justify-center rounded-2xl py-24"
-        >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 mb-5">
-            <Camera className="size-10 text-primary" />
-          </div>
-          <h2 className="text-xl font-semibold text-foreground">Camera Access Needed 👀</h2>
-          <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
-            Yo we need camera access to watch ur printer lol.
-            Your vid stays on your device, the AI just looks at it for problems. no cap.
-          </p>
-          <Button
-            variant="primary"
-            size="sm"
-            className="mt-6 gap-2"
-            onClick={requestPermission}
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={Camera}
+            tone="primary"
+            size="lg"
+            className="p-0 py-24"
+            title="Camera Access Needed 👀"
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-6 gap-2"
+                onClick={requestPermission}
+              >
+                <Camera className="size-4" />
+                GIMME CAMERA ACCESS
+              </Button>
+            }
           >
-            <Camera className="size-4" />
-            GIMME CAMERA ACCESS
-          </Button>
+            <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
+              Yo we need camera access to watch ur printer lol.
+              Your vid stays on your device, the AI just looks at it for problems. no cap.
+            </p>
+          </StatePanel>
         </motion.div>
       )}
 
       {/* denied */}
       {state === "denied" && (
-        <motion.div
-          variants={itemVariants}
-          className="glass-card flex flex-col items-center justify-center rounded-2xl py-24"
-        >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-destructive-muted mb-5">
-            <AlertCircle className="size-10 text-destructive" />
-          </div>
-          <h2 className="text-xl font-semibold text-foreground">Camera Blocked 😤</h2>
-          <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
-            {errorMsg}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground/60">
-            Check the address bar for the camera icon and allow it. or else.
-          </p>
-          <Button
-            variant="primary"
-            size="sm"
-            className="mt-6 gap-2"
-            onClick={requestPermission}
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={AlertCircle}
+            tone="danger"
+            size="lg"
+            className="p-0 py-24"
+            title="Camera Blocked 😤"
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-6 gap-2"
+                onClick={requestPermission}
+              >
+                <RefreshCw className="size-4" />
+                Try Again pls
+              </Button>
+            }
           >
-            <RefreshCw className="size-4" />
-            Try Again pls
-          </Button>
+            <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
+              {errorMsg}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground/60">
+              Check the address bar for the camera icon and allow it. or else.
+            </p>
+          </StatePanel>
         </motion.div>
       )}
 
       {/* error */}
       {state === "error" && (
-        <motion.div
-          variants={itemVariants}
-          className="glass-card flex flex-col items-center justify-center rounded-2xl py-24"
-        >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-destructive-muted mb-5">
-            <AlertCircle className="size-10 text-destructive" />
-          </div>
-          <h2 className="text-xl font-semibold text-foreground">Something Went Wrong 💀</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{errorMsg}</p>
-          <Button
-            variant="primary"
-            size="sm"
-            className="mt-6 gap-2"
-            onClick={detectCameras}
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={AlertCircle}
+            tone="danger"
+            size="lg"
+            className="p-0 py-24"
+            title="Something Went Wrong 💀"
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-6 gap-2"
+                onClick={detectCameras}
+              >
+                <RefreshCw className="size-4" />
+                Retry ig
+              </Button>
+            }
           >
-            <RefreshCw className="size-4" />
-            Retry ig
-          </Button>
+            <p className="mt-2 text-sm text-muted-foreground">{errorMsg}</p>
+          </StatePanel>
         </motion.div>
       )}
 
       {/* no cameras found */}
       {state === "none" && (
-        <motion.div
-          variants={itemVariants}
-          className="glass-card flex flex-col items-center justify-center rounded-2xl py-24"
-        >
-          <div className="flex size-20 items-center justify-center rounded-2xl bg-muted mb-5">
-            <Monitor className="size-10 text-muted-foreground/40" />
-          </div>
-          <h2 className="text-xl font-semibold text-foreground">No Cameras Found 💀</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Plug in a camera or smth then re-scan
-          </p>
-          <Button
-            variant="primary"
-            size="sm"
-            className="mt-6 gap-2"
-            onClick={detectCameras}
+        <motion.div variants={itemVariants}>
+          <StatePanel
+            icon={Monitor}
+            size="lg"
+            className="p-0 py-24"
+            title="No Cameras Found 💀"
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-6 gap-2"
+                onClick={detectCameras}
+              >
+                <RefreshCw className="size-4" />
+                Re-scan
+              </Button>
+            }
           >
-            <RefreshCw className="size-4" />
-            Re-scan
-          </Button>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Plug in a camera or smth then re-scan
+            </p>
+          </StatePanel>
         </motion.div>
       )}
 
@@ -287,7 +286,7 @@ export default function MachinesPage() {
           variants={containerVariants}
           className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
         >
-          {cameras.map((cam, i) => (
+          {cameras.map((cam) => (
             <motion.div key={cam.deviceId} variants={itemVariants}>
               <div className="glass-card rounded-2xl p-5 transition-all duration-200 hover:border-[var(--color-primary)]/30">
                 <div className="flex items-center gap-3">

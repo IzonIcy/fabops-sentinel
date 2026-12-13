@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import main
-from database.db import init_db, seed_data
+from database.db import init_db
 from rate_limit import get_analyze_rate_limit
 
 
@@ -12,7 +12,6 @@ from rate_limit import get_analyze_rate_limit
 def client(monkeypatch):
     monkeypatch.setenv("ANALYZE_RATE_LIMIT_PER_MINUTE", "3")
     init_db()
-    seed_data()
     with TestClient(main.app) as test_client:
         yield test_client
 

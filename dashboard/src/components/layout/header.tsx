@@ -8,14 +8,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { getRouteTitle } from "@/lib/nav"
 import { NotificationDropdown } from "./notification-dropdown"
 
-interface HeaderProps {
-  title?: string
-}
-
 // the top bar with the page title and stuff
-export function Header({ title }: HeaderProps) {
+export function Header() {
   const pathname = usePathname()
-  const resolvedTitle = title ?? getRouteTitle(pathname)
+  const resolvedTitle = getRouteTitle(pathname)
 
   return (
     <header className="fixed right-0 left-60 top-0 z-40 flex h-16 items-center justify-between border-b border-card-border bg-background/80 px-6 backdrop-blur-xl">

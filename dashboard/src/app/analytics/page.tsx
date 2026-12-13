@@ -1,6 +1,5 @@
 "use client"
 
-import { useMemo } from "react"
 import { motion } from "framer-motion"
 import { DollarSign, Clock, ShieldAlert, TrendingUp } from "lucide-react"
 import {
