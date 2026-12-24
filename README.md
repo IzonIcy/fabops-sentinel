@@ -108,7 +108,7 @@ Two things stay on local disk either way: `backend/.env` holds the key and is gi
 - Detection quality comes from the reference set in `backend/reference_images/`. The stock 3D printer images catch obvious spaghetti and miss subtler failures on your specific printer or material. The laser cutter, CNC, and plotter sets are empty until real photos are added.
 - Every analysis is a network call to a vision provider. With a hosted one it is a paid call that needs `OPENAI_API_KEY`. With a local one there is no key and no fee, but the verdict is only as good as the model you pulled.
 - Auth is one shared bearer token and storage is SQLite. It is built for local and demo use, not for exposure to the open internet.
-- The Next.js dashboard has no automated tests. The backend has a pytest suite.
+- The Next.js dashboard has a vitest suite covering its polling hook, and the backend has a pytest suite.
 
 ## How it compares
 
@@ -200,8 +200,8 @@ Adding your own real failure photos is still the easiest way to improve detectio
 `backend/eval/labels.tsv` labels every frame in `backend/reference_images/` as `normal` or `defect`, and `scripts/eval_vision.py` scores the vision call against them, so a prompt edit or a model swap can be measured instead of guessed.
 
 ```sh
-backend/.venv/bin/python scripts/eval_vision.py --check
-backend/.venv/bin/python scripts/eval_vision.py \
+backend/venv/bin/python scripts/eval_vision.py --check
+backend/venv/bin/python scripts/eval_vision.py \
   --base-url http://localhost:11434/v1 --model llava
 ```
 
@@ -226,7 +226,7 @@ When a `warning` or `stop` condition comes back from an analysis, you get a text
 cd backend && pip install pytest && python -m pytest
 
 # Dashboard
-cd dashboard && bun install && bun run lint && bun run build
+cd dashboard && bun install && bun run lint && bun run test && bun run build
 ```
 
 ## Tech stack

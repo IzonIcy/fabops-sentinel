@@ -23,7 +23,7 @@ Start an endpoint, then run the harness. With Docker:
 ```sh
 docker compose up -d ollama
 docker compose exec ollama ollama pull llava
-backend/.venv/bin/python scripts/eval_vision.py \
+backend/venv/bin/python scripts/eval_vision.py \
   --base-url http://localhost:11434/v1 --model llava
 ```
 
@@ -32,14 +32,14 @@ Without Docker, on a machine with the Ollama binary:
 ```sh
 ollama serve &
 ollama pull llava
-backend/.venv/bin/python scripts/eval_vision.py \
+backend/venv/bin/python scripts/eval_vision.py \
   --base-url http://localhost:11434/v1 --model llava
 ```
 
 Check the endpoint answers before a full run with:
 
 ```sh
-backend/.venv/bin/python scripts/eval_vision.py --check \
+backend/venv/bin/python scripts/eval_vision.py --check \
   --base-url http://localhost:11434/v1 --model llava
 ```
 

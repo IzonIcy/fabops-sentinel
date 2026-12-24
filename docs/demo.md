@@ -2,8 +2,9 @@
 
 The demo shot is the Next.js dashboard showing a monitor, a recent verdict, and
 one incident row. It needs the backend and the dashboard running at the same
-time, which is why it is not captured here: this repo's program does not start
-servers without asking first.
+time, which is why the repo carries only the seeded capture in
+`docs/images/demo.png` and not a real-verdict one: this repo's program does not
+start servers without asking first.
 
 ## Why there is no capture yet
 
@@ -25,8 +26,9 @@ option there.
    cp backend/.env.example backend/.env
    ```
 
-   `OPENAI_API_KEY` is required for analysis. Twilio keys are optional and the
-   SMS path disables itself when they are absent.
+   `OPENAI_API_KEY` is required for a hosted endpoint; a local Ollama endpoint
+   needs none. Twilio keys are optional and the SMS path disables itself when
+   they are absent.
 
 2. Start the backend from `backend/` in a Python 3.12+ environment:
 

@@ -6,8 +6,8 @@ backend makes for a live camera frame, so the score covers the prompt, the
 reference images, and the model together. The verdict is compared with
 backend/eval/labels.tsv.
 
-    backend/.venv/bin/python scripts/eval_vision.py --check
-    backend/.venv/bin/python scripts/eval_vision.py
+    backend/venv/bin/python scripts/eval_vision.py --check
+    backend/venv/bin/python scripts/eval_vision.py
 
 Exits 2 with a single line when no endpoint answers, and 1 when any frame came
 back unknown, because a run with failures is not a measurement.
