@@ -40,19 +40,26 @@ def test_unknown_analysis_id_404s(client):
     assert res.status_code == 404
 
 
-def test_tracked_analyses_are_bounded():
-    from routers.frames import ANALYSIS_RESULTS, MAX_TRACKED_ANALYSES
+def test_tracked_analyses_are_bounded(client, monkeypatch):
+    from routers import frames
 
-    overflow = MAX_TRACKED_ANALYSES + 10
-    for i in range(overflow):
-        ANALYSIS_RESULTS[str(i)] = {"status": "done"}
+    async def noop(*args, **kwargs):
+        return None
 
-    oldest = list(ANALYSIS_RESULTS.keys())[: 10 + 1]
-    # simulate what the endpoint does on a new submission
-    extra = 1
-    drop = len(ANALYSIS_RESULTS) - MAX_TRACKED_ANALYSES + extra
-    for key in list(ANALYSIS_RESULTS.keys())[:drop]:
-        ANALYSIS_RESULTS.pop(key, None)
+    monkeypatch.setattr(frames, "_run_analysis", noop)
+    monkeypatch.setenv("ANALYZE_RATE_LIMIT_PER_MINUTE", "0")
+    frames.ANALYSIS_RESULTS.clear()
 
-    assert len(ANALYSIS_RESULTS) <= MAX_TRACKED_ANALYSES
-    assert all(k not in ANALYSIS_RESULTS for k in oldest)
+    job_id = _create_job(client, "Bounded Job")
+    overflow = frames.MAX_TRACKED_ANALYSES + 10
+    for _ in range(overflow):
+        res = client.post(
+            "/api/frames/analyze/async",
+            json={
+                "job_id": job_id,
+                "image": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            },
+        )
+        assert res.status_code == 202
+
+    assert len(frames.ANALYSIS_RESULTS) <= frames.MAX_TRACKED_ANALYSES
