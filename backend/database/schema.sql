@@ -44,3 +44,10 @@ CREATE TABLE IF NOT EXISTS incidents (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (job_id) REFERENCES jobs(id)
 );
+
+-- indexes for the report and dashboard queries
+CREATE INDEX IF NOT EXISTS idx_frames_job_created ON frames(job_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_jobs_status_created ON jobs(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at);
+CREATE INDEX IF NOT EXISTS idx_jobs_machine ON jobs(machine_id);
+CREATE INDEX IF NOT EXISTS idx_incidents_job ON incidents(job_id);

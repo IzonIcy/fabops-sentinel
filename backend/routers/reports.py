@@ -1,8 +1,11 @@
 """routes for the incident reports - post job summaries (the aftermath)"""
 
-from database.db import get_connection
 from fastapi import APIRouter, HTTPException, Response
-from services.reporting import generate_incident_report, render_report_markdown
+from services.reporting import (
+    generate_incident_report,
+    list_incident_reports,
+    render_report_markdown,
+)
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
@@ -38,16 +41,4 @@ def get_job_report(job_id: int):
 @router.get("")
 def list_reports():
     """get reports for all completed/failed jobs (for the reports page)"""
-    conn = get_connection()
-    jobs = conn.execute(
-        "SELECT id FROM jobs WHERE status IN ('completed', 'failed') ORDER BY created_at DESC"
-    ).fetchall()
-    conn.close()
-
-    reports = []
-    for job in jobs:
-        report = generate_incident_report(job["id"])
-        if report:
-            reports.append(report)
-
-    return reports
+    return list_incident_reports()
