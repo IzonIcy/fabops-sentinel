@@ -17,6 +17,7 @@ from auth import BearerTokenMiddleware, get_api_token
 from database.db import init_db
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from rate_limit import PaidEndpointRateLimitMiddleware
 from routers import frames, jobs, machines, reports, seed, sessions
 
@@ -40,6 +41,12 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+# The dashboard polls /api/jobs and /api/reports every 5 seconds and those
+# payloads grow with every completed job. Gzip cuts a 200-job poll cycle
+# from ~265 KB to ~5 KB. Added first so it sits inside the BaseHTTPMiddleware
+# layers and sees the raw route response, which keeps minimum_size honest.
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 # Bearer-token auth on every /api route. With FABOPS_API_TOKEN set, all
 # non-public routes require the token; without it, only loopback clients
