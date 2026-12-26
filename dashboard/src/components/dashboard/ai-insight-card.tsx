@@ -34,7 +34,7 @@ export function AiInsightCard({ insight }: AiInsightCardProps) {
         
         <div className="relative flex items-start gap-4">
           <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-white/10 opacity-80 transition-opacity group-hover:opacity-100 shadow-[0_0_15px_-3px_rgba(6,182,212,0.3)]">
-            <Image src="/ai_eye.jpg" alt="AI Eye" fill className="object-cover" />
+            <Image src="/ai_eye.jpg" alt="AI Eye" fill sizes="40px" className="object-cover" />
           </div>
 
           <div className="min-w-0 flex-1">

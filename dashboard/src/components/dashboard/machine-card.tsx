@@ -50,7 +50,7 @@ export function MachineCard({ machine, index = 0, isOffline = false }: MachineCa
             <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-muted)] border border-white/[0.05]">
               {/* Optional image logic here */}
               {machine.machine_type === '3d_printer' ? (
-                 <Image src="/3d_printer.jpg" alt="3D Printer" fill className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                 <Image src="/3d_printer.jpg" alt="3D Printer" fill sizes="48px" className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
               ) : (
                 <Icon className="size-5 text-[var(--color-muted-foreground)] group-hover:text-primary transition-colors" />
               )}
