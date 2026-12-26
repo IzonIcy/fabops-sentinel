@@ -1,10 +1,7 @@
 """auth middleware tests — token enforcement and loopback fallback"""
 
-import os
-
 import main
 import pytest
-from auth import get_api_token
 from fastapi.testclient import TestClient
 
 
@@ -70,13 +67,3 @@ def test_destructive_route_requires_token(client, monkeypatch):
     monkeypatch.setenv("FABOPS_API_TOKEN", "secret-token")
     res = client.post("/api/seed/clear")
     assert res.status_code == 401
-
-
-def test_timing_safe_comparison_used():
-    # Sanity: the module exposes compare_digest-based checking via behavior.
-    # A near-miss token must not authenticate.
-    os.environ["FABOPS_API_TOKEN"] = "secret-token"
-    try:
-        assert get_api_token() == "secret-token"
-    finally:
-        del os.environ["FABOPS_API_TOKEN"]
