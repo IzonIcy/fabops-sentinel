@@ -158,3 +158,31 @@ def test_list_reports_matches_single_reports(client):
     assert empty["duration"] == "42 min"
     assert empty["observations"] == []
     assert empty["incidents"] == []
+
+
+def test_list_reports_keeps_id_order_for_tied_created_at(client):
+    first = _create_job(
+        client,
+        "Tie One",
+        "completed",
+        [{"status": "normal", "observation": "ok", "severity": "low"}],
+        "2026-02-01 00:00:00",
+    )
+    second = _create_job(
+        client,
+        "Tie Two",
+        "failed",
+        [{"status": "normal", "observation": "ok", "severity": "low"}],
+        "2026-02-01 00:00:00",
+    )
+    third = _create_job(
+        client,
+        "Tie Three",
+        "completed",
+        [{"status": "normal", "observation": "ok", "severity": "low"}],
+        "2026-02-01 00:00:00",
+    )
+
+    reports = client.get("/api/reports").json()
+    tied = [r["job_id"] for r in reports if r["job_id"] in {first, second, third}]
+    assert tied == [first, second, third]

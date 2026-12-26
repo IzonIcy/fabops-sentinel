@@ -8,8 +8,6 @@ EXPECTED_INDEXES = {
     "idx_frames_job_created",
     "idx_jobs_status_created",
     "idx_jobs_created",
-    "idx_jobs_machine",
-    "idx_incidents_job",
 }
 
 

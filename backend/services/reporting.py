@@ -186,7 +186,7 @@ def generate_incident_report(job_id):
         """
         SELECT * FROM frames
         WHERE job_id = ?
-        ORDER BY created_at ASC
+        ORDER BY created_at ASC, id ASC
     """,
         (job_id,),
     ).fetchall()
@@ -222,7 +222,7 @@ def list_incident_reports():
             LEFT JOIN frames f ON f.job_id = j.id
             WHERE j.status IN ('completed', 'failed')
             GROUP BY j.id
-            ORDER BY j.created_at DESC
+            ORDER BY j.created_at DESC, j.id ASC
             """
         ).fetchall()
         bad_rows = conn.execute(
@@ -232,7 +232,7 @@ def list_incident_reports():
             FROM frames f
             JOIN jobs j ON f.job_id = j.id
             WHERE j.status IN ('completed', 'failed') AND f.status IN ('warning', 'stop')
-            ORDER BY f.job_id ASC, f.created_at ASC
+            ORDER BY f.job_id ASC, f.created_at ASC, f.id ASC
             """
         ).fetchall()
     finally:
